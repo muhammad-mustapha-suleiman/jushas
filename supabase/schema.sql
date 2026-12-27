@@ -1,0 +1,14 @@
+create table items (id bigint generated always as identity primary key, category text not null, title text not null, ptype text, location text, price numeric, beds int, baths int, size text, status text, description text, images jsonb default '[]', created_at timestamptz default now());
+create table enquiries (id bigint generated always as identity primary key, name text not null check (length(name)<200), contact text not null check (length(contact)<200), kind text, property text, message text check (length(message)<4000), stage text not null default 'New', created_at timestamptz default now());
+create table feedback (id bigint generated always as identity primary key, score int not null check (score between 1 and 5), comment text check (length(comment)<2000), created_at timestamptz default now());
+alter table items enable row level security;
+alter table enquiries enable row level security;
+alter table feedback enable row level security;
+create policy read_items on items for select using (true);
+create policy staff_items on items for all to authenticated using (true) with check (true);
+create policy send_enquiry on enquiries for insert to anon with check (stage='New');
+create policy staff_enquiries on enquiries for all to authenticated using (true) with check (true);
+create policy send_feedback on feedback for insert to anon with check (true);
+create policy staff_feedback on feedback for select to authenticated using (true);
+insert into storage.buckets (id,name,public) values ('photos','photos',true);
+create policy staff_photos on storage.objects for all to authenticated using (bucket_id='photos') with check (bucket_id='photos');
