@@ -25,3 +25,12 @@ export const SAMPLES = [
   sample(3, "rent", "Family house", "House", "1564013799919-ab600027ffc6"),
   sample(4, "commercial", "Office and shop space", "Office", "1762811054950-b74e0a055c80"),
 ];
+
+export const SOCIALS = [
+  ["Facebook", "https://www.facebook.com/profile.php?id=61577271255425"],
+  ["WhatsApp", WA],
+  ["YouTube", "https://youtube.com/@j-ushaspropertycompany"],
+  ["Instagram", "https://www.instagram.com/j_us.has_properties/"],
+  ["TikTok", "https://tiktok.me/jushas.property.s"],
+  ["Email", "mailto:jushascompany@gmail.com"],
+];

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FaWhatsapp } from "react-icons/fa6";
 import { SUPABASE_URL, api, json } from "../lib/api.jsx";
 import { ask, SERVICES } from "../lib/data.jsx";
 import { box, btn, primary, Field, Select } from "./ui.jsx";
@@ -30,7 +31,7 @@ export function Enquiry({ property, kind = "General enquiry" }) {
       <Select label="Enquiry type" value={f.kind} onChange={(v) => setF({ ...f, kind: v })} options={["General enquiry", "Property purchase", "Property rental", "Land", "Inspection request", ...SERVICES.map((s) => s[0])].map((v) => [v, v])} />
       <Field label="Message"><textarea rows={4} {...bind("message")} /></Field>
       <button disabled={busy} className={btn + " w-full"} style={primary}>{busy ? "Sending" : SUPABASE_URL ? "Send enquiry" : "Prepare WhatsApp message"}</button>
-      <p role="status">{state.text} {state.link && <a className="font-semibold underline" href={state.link} target="_blank" rel="noreferrer">Open WhatsApp</a>}</p>
+      <p role="status">{state.text} {state.link && <a className="font-semibold underline" href={state.link} target="_blank" rel="noreferrer"><FaWhatsapp className="mr-2 inline" aria-hidden="true" />Open WhatsApp</a>}</p>
     </form>
   );
 }
