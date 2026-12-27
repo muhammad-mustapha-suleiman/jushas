@@ -1,0 +1,79 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index 5b0d56d..bb1c6f4 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -10,6 +10,7 @@ import { Enquiry } from "./components/Enquiry.jsx";
+ import { ContactButton } from "./components/ContactButton.jsx";
+ import { SocialLinks } from "./components/SocialLinks.jsx";
+ import { FaPhone, FaWhatsapp, FaEnvelope } from "react-icons/fa6";
++import { SearchBar } from "./components/SearchBar.jsx";
+ import { SearchCard } from "./components/SearchCard.jsx";
+ import { Admin } from "./pages/Admin.jsx";
+ 
+@@ -115,17 +116,15 @@ export default function Site() {
+   else if (page === "privacy") view = <Section h1 title="Privacy and terms"><p className="max-w-2xl">Draft for company approval. We use the details you send only to respond to your enquiry. Ask us to correct or delete them. Listings are information, not an offer or guarantee; confirm availability, price and documents before paying.</p></Section>;
+   else view = (
+     <>
+-      <div className="relative text-white" style={{ background: NAVY }}>
++      <div className="relative min-h-[34rem] overflow-hidden bg-slate-200 md:min-h-[40rem]">
+         <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover" />
+-        <div className="absolute inset-0" style={{ background: "linear-gradient(105deg, rgba(12,30,74,.95) 25%, rgba(12,30,74,.45))" }} />
+-        <div className="relative mx-auto max-w-6xl px-5 pb-36 pt-12 md:pb-44 md:pt-24">
+-          <h1 className="max-w-xl text-4xl md:text-6xl" style={{ ...serif, color: "#fff" }}>Find a place <br />to call home.</h1>
+-          <p className="mt-4 max-w-xl text-lg">Explore properties in Kano that match your lifestyle and budget.</p>
++        <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, #dbe8fb 0%, rgba(219,232,251,.94) 40%, rgba(219,232,251,0) 72%)" }} />
++        <div className="relative mx-auto max-w-4xl px-4 pt-12 md:pt-20 md:text-center">
++          <p className="inline-block border-b-2 border-[#C99A2E] pb-1 text-sm font-bold tracking-widest" style={{ color: NAVY }}>FIND YOUR NEXT PROPERTY</p>
++          <h1 className="mt-3 text-4xl md:text-6xl" style={serif}>Discover the <br />perfect property</h1>
++          <div className="mt-8"><SearchBar {...searchProps} onSubmit={() => go("properties")} /></div>
+         </div>
+       </div>
+-      <div className="relative z-10 mx-auto -mt-16 max-w-5xl px-4">
+-        <SearchCard {...searchProps} onSubmit={() => go("properties")} />
+-      </div>
+       <Section center title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p>{grid(items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 3))}</Section>
+       <Section tint title="Professional services">{services}</Section>
+       <Section title="How it works">{process}</Section>
+diff --git a/src/components/SearchBar.jsx b/src/components/SearchBar.jsx
+new file mode 100644
+index 0000000..350c832
+--- /dev/null
++++ b/src/components/SearchBar.jsx
+@@ -0,0 +1,37 @@
++import { FaLocationDot, FaTableCellsLarge, FaNairaSign, FaMagnifyingGlass } from "react-icons/fa6";
++import { NAVY } from "../lib/data.jsx";
++
++const BUDGETS = [500000, 1000000, 5000000, 20000000, 50000000, 100000000, 200000000];
++const short = (n) => (n >= 1e6 ? `₦${n / 1e6}m` : `₦${n / 1e3}k`);
++
++const Part = ({ icon: Icon, label, value, onChange, children }) => (
++  <label className="flex min-w-0 flex-1 items-center gap-2 border-r border-slate-200 px-2 last:border-0 md:px-4">
++    <Icon className="shrink-0 md:text-xl" style={{ color: NAVY }} aria-hidden="true" />
++    <span className="min-w-0 flex-1">
++      <span className="block text-xs font-bold" style={{ color: NAVY }}>{label}</span>
++      <select className="w-full truncate rounded bg-transparent py-1 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600" value={value} onChange={(e) => onChange(e.target.value)}>{children}</select>
++    </span>
++  </label>
++);
++
++export function SearchBar({ f, set, locations, types, count, onSubmit, onClear }) {
++  const options = (list) => list.map(([v, t]) => <option key={v} value={v}>{v === "" ? "Any" : t}</option>);
++  const active = f.category || f.location || f.ptype || f.max;
++  return (
++    <form className="text-left" role="search" aria-label="Search properties" onSubmit={(e) => { e.preventDefault(); onSubmit(); }}>
++      <div className="flex items-center rounded-full bg-white p-1.5 shadow-xl">
++        <Part icon={FaLocationDot} label="Location" value={f.location} onChange={set("location")}>{options(locations)}</Part>
++        <Part icon={FaTableCellsLarge} label="Type" value={f.ptype} onChange={set("ptype")}>{options(types)}</Part>
++        <Part icon={FaNairaSign} label="Budget" value={f.max} onChange={set("max")}>
++          <option value="">Any</option>
++          {f.max && !BUDGETS.includes(+f.max) && <option value={f.max}>{short(+f.max)}</option>}
++          {BUDGETS.map((n) => <option key={n} value={n}>{short(n)}</option>)}
++        </Part>
++        <button aria-label={`Search, ${count} found`} className="grid h-14 w-14 shrink-0 place-items-center rounded-full text-xl text-white" style={{ background: NAVY }}><FaMagnifyingGlass aria-hidden="true" /></button>
++      </div>
++      <p className="mt-2 flex min-h-11 items-center justify-center gap-3 text-sm font-semibold" style={{ color: NAVY }} role="status">
++        {active && <><span className="rounded-full bg-white px-3 py-1">{count} found</span><button type="button" className="rounded-full bg-white px-3 py-1 underline" onClick={onClear}>Clear search</button></>}
++      </p>
++    </form>
++  );
++}

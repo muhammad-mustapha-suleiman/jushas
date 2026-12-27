@@ -10,6 +10,7 @@ import { Enquiry } from "./components/Enquiry.jsx";
 import { ContactButton } from "./components/ContactButton.jsx";
 import { SocialLinks } from "./components/SocialLinks.jsx";
 import { FaPhone, FaWhatsapp, FaEnvelope } from "react-icons/fa6";
+import { SearchCard } from "./components/SearchCard.jsx";
 import { Admin } from "./pages/Admin.jsx";
 
 const NOFILTER = { category: "", q: "", location: "", ptype: "", min: "", max: "", beds: "", sort: "new" };
@@ -43,14 +44,7 @@ export default function Site() {
   const property = items.find((p) => String(p.id) === id);
   const grid = (list) => <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div>;
   const status = load === "loading" ? "Loading properties" : load === "error" ? "Properties could not load. Please call us." : "";
-  const search = (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-      <Select label="Category" value={f.category} onChange={set("category")} options={[["", "All"], ...Object.entries(CATS)]} />
-      <Select label="Location" value={f.location} onChange={set("location")} options={uniq("location")} />
-      <Select label="Property type" value={f.ptype} onChange={set("ptype")} options={uniq("ptype")} />
-      <Field label="Maximum price (₦)"><input type="number" min="0" className={box} value={f.max} onChange={(e) => set("max")(e.target.value)} /></Field>
-    </div>
-  );
+  const searchProps = { f, set, locations: uniq("location"), types: uniq("ptype"), count: results.length, onClear: () => setF(NOFILTER) };
   const services = (
     <div className="grid gap-x-10 md:grid-cols-2">
       {SERVICES.map(([t, d]) => <div key={t} className="border-t border-slate-300 py-5"><h3 className="text-xl" style={serif}>{t}</h3><p className="my-2">{d}</p><a className="font-semibold underline" href={ask(`Hello, I need help with ${t.toLowerCase()}.`)} target="_blank" rel="noreferrer"><FaWhatsapp className="mr-2 inline" aria-hidden="true" />Ask about {t.toLowerCase()}</a></div>)}
@@ -75,7 +69,7 @@ export default function Site() {
   if (page === "admin") view = <Admin items={items} setItems={setItems} />;
   else if (page === "properties") view = (
     <Section h1 title="Properties">
-      {search}
+      <SearchCard {...searchProps} />
       <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Field label="Search"><input className={box} value={f.q} onChange={(e) => set("q")(e.target.value)} /></Field>
         <Field label="Minimum price (₦)"><input type="number" min="0" className={box} value={f.min} onChange={(e) => set("min")(e.target.value)} /></Field>
@@ -123,14 +117,16 @@ export default function Site() {
     <>
       <div className="relative text-white" style={{ background: NAVY }}>
         <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0" style={{ background: "rgba(12,30,74,.78)" }} />
-        <div className="relative mx-auto max-w-6xl px-5 py-20 md:py-32">
-          <h1 className="max-w-3xl text-4xl md:text-6xl" style={{ ...serif, color: "#fff" }}>Buy, rent and manage property in Kano</h1>
+        <div className="absolute inset-0" style={{ background: "linear-gradient(105deg, rgba(12,30,74,.95) 25%, rgba(12,30,74,.45))" }} />
+        <div className="relative mx-auto max-w-6xl px-5 pb-28 pt-12 md:pb-36 md:pt-24">
+          <h1 className="max-w-3xl text-3xl md:text-6xl" style={{ ...serif, color: "#fff" }}>Buy, rent and manage property in Kano</h1>
           <p className="mt-4 max-w-xl text-lg">Homes, land and commercial property, with management and documentation support for owners and buyers.</p>
           <div className="mt-8 flex flex-wrap gap-3"><L to="properties" go={go} className={btn} style={accent}>Find a property</L><L to="contact" go={go} className={btn + " border border-white"}>Talk to us</L></div>
         </div>
       </div>
-      <Section tint title="Search properties">{search}<L to="properties" go={go} className={btn + " mt-4"} style={primary}>Show {results.length} results</L></Section>
+      <div className="relative z-10 mx-auto -mt-16 max-w-5xl px-4">
+        <SearchCard {...searchProps} onSubmit={() => go("properties")} />
+      </div>
       <Section title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p>{grid(items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 3))}</Section>
       <Section tint title="Professional services">{services}</Section>
       <Section title="How it works">{process}</Section>
@@ -155,7 +151,7 @@ export default function Site() {
           </nav>
         </div>
       </header>
-      <main id="main" className="flex-1" tabIndex={-1}>{view}</main>
+      <main id="main" className="flex-1 focus:outline-none" tabIndex={-1}>{view}</main>
       <footer className="px-5 pt-10 pb-24 text-center text-white" style={{ background: NAVY }}>
         <p>{NAME} · RC 9607846</p>
         <SocialLinks className="mt-4 justify-center" />
