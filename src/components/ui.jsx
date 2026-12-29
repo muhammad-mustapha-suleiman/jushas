@@ -16,4 +16,4 @@ export const Section = ({ title, children, tint, h1 }) => {
   const H = h1 ? "h1" : "h2";
   return <section className={tint ? "bg-stone-100" : ""}><div className="wrap section-y">{title && <H className="mb-8" style={heading}>{title}</H>}{children}</div></section>;
 };
-
+export const card = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm";

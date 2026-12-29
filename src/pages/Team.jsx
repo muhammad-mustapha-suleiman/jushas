@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { api, json, SUPABASE_URL } from "../lib/api.jsx";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
-import { card } from "./Insights.jsx";
+import { card } from "../components/ui.jsx";
 
-const PERMS = [["view_enquiries", "See dashboard and client details"], ["update_enquiries", "Update follow-up stages"], ["listings", "Add and edit properties"], ["delete", "Delete properties"]];
-const BLANK = { name: "", email: "", perms: ["view_enquiries"] };
+const PERMS = [["listings", "Add, edit and rename properties"], ["delete", "Delete properties"]];
+const BLANK = { name: "", email: "", perms: ["listings"] };
 
 const Checks = ({ value, onChange }) => (
   <div className="grid gap-1 sm:grid-cols-2">
@@ -13,7 +13,7 @@ const Checks = ({ value, onChange }) => (
 );
 
 export function Team({ token }) {
-  const [staff, setStaff] = useState(SUPABASE_URL ? [] : [{ user_id: "1", name: "Example staff", email: "staff@example.com", perms: ["view_enquiries"], active: true }]);
+  const [staff, setStaff] = useState(SUPABASE_URL ? [] : [{ user_id: "1", name: "Example staff", email: "staff@example.com", perms: ["listings"], active: true }]);
   const [form, setForm] = useState(BLANK);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);

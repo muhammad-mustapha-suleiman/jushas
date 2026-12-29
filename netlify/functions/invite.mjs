@@ -1,5 +1,5 @@
 // Runs on Netlify's servers, so the service role key never reaches the browser.
-const PERMS = ["view_enquiries", "update_enquiries", "listings", "delete"];
+const PERMS = ["listings", "delete"];
 const reply = (status, message) => Response.json({ message }, { status });
 
 export default async (req) => {

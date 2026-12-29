@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import HERO from "./assets/hero.jpg";
 import LOGO from "./assets/logo.jpg";
-import { Feedback } from "./pages/Feedback.jsx";
 import { SUPABASE_URL, api } from "./lib/api.jsx";
 import { NAVY, GOLD, WA, ask, NAME, CATS, SERVICES, STEPS, FAQ, NAV, SAMPLES } from "./lib/data.jsx";
 import { heading, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section } from "./components/ui.jsx";
@@ -109,7 +108,6 @@ export default function Site() {
       <Section title="Questions">{faq}</Section>
     </>
   );
-  else if (page === "feedback") view = <Feedback />;
   else if (page === "contact") view = <Section h1 title="Contact us">{contact}</Section>;
   else if (page === "privacy") view = <Section h1 title="Privacy and terms"><p className="max-w-prose text-lg">Draft for company approval. We use the details you send only to respond to your enquiry. Ask us to correct or delete them. Listings are information, not an offer or guarantee; confirm availability, price and documents before paying.</p></Section>;
   else view = (

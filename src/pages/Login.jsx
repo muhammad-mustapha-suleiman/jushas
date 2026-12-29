@@ -34,7 +34,7 @@ export function Login({ onToken, demo, message }) {
       <div className="relative hidden md:block">
         <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#10224D] to-[#10224D]/40" />
-        <p className="absolute bottom-12 left-10 right-10 font-display text-3xl font-semibold text-white">Your listings and clients, in one place.</p>
+        <p className="absolute bottom-12 left-10 right-10 font-display text-3xl font-semibold text-white">Your listings, in one place.</p>
       </div>
       <div className="flex items-center justify-center p-4">
         <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-[#10224D] shadow-2xl md:shadow-none">

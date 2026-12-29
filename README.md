@@ -11,8 +11,8 @@ Run: `npm install`, then `npm run dev`. Build: `npm run build` (deploy `dist/`).
 6. Copy `.env.example` to `.env` and fill in the URL and anon key.
 
 ## Pages
-- `/#/admin`: staff dashboard and listings.
-- `/#/feedback`: send this link to clients after an inspection or deal. Ratings are anonymous and not verified.
+- `/#/admin`: staff can add, edit, rename and delete properties. The administrator also manages staff access.
+- The enquiry form opens WhatsApp with the message filled in. Nothing is stored.
 
 ## Before launch
 Replace sample listings, approve the privacy text, and add spam protection to the public forms.

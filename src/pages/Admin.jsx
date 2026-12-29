@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { Login } from "./Login.jsx";
 import { Team } from "./Team.jsx";
 import LOGO from "../assets/logo.jpg";
-import { Dashboard, FollowUps, useLeads, enquiriesFor, card } from "./Insights.jsx";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
-import { FaChartPie, FaHouse, FaUsers, FaPlus, FaRightFromBracket, FaUserShield } from "react-icons/fa6";
+import { FaHouse, FaPlus, FaRightFromBracket, FaUserShield } from "react-icons/fa6";
 import { SUPABASE_URL, DEMO_ON, api, json, shrink } from "../lib/api.jsx";
 import { CATS, NAME } from "../lib/data.jsx";
-import { box, btn, primary, money, Field, Select, Section } from "../components/ui.jsx";
+import { box, btn, primary, money, Field, Select, card } from "../components/ui.jsx";
 
 const TYPES = ["Detached duplex", "Semi-detached duplex", "Terrace house", "Bungalow", "Apartment", "Villa", "House", "Land", "Office", "Shop", "Warehouse"];
 const STATUS = ["Available", "Reserved", "Under offer", "Sold", "Let", "Unavailable"];
@@ -18,12 +17,11 @@ export function Admin({ items, setItems }) {
   const [token, setToken] = useState(() => { const t = sessionStorage.getItem("staff") || ""; return t === "demo" && !DEMO_ON ? "" : t; });
   const [me, setMe] = useState(null);
   const [denied, setDenied] = useState("");
-  const [tab, setTab] = useState("dashboard");
+  const [tab, setTab] = useState("properties");
   const [step, setStep] = useState(0);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState("");
   const [only, setOnly] = useState("");
-  const { leads, scores, error, move } = useLeads(me?.is_admin || me?.perms.includes("view_enquiries") ? token : "");
   // The database enforces these permissions; this only decides what to show.
   useEffect(() => {
     if (!token) return setMe(null);
@@ -41,6 +39,7 @@ export function Admin({ items, setItems }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [removing, setRemoving] = useState(null);
+  const [renaming, setRenaming] = useState(null);
   const run = async (job) => { setBusy(true); setNote(""); try { await job(); } catch (e) { setNote(e.message); if (e.message === "Sign in again.") keep(""); } setBusy(false); };
   const bind = (s, set, k) => ({ className: box, value: s[k] ?? "", onChange: (e) => set({ ...s, [k]: e.target.value }) });
   const save = (e) => { e.preventDefault(); const form = e.target; run(async () => {
@@ -65,15 +64,23 @@ export function Admin({ items, setItems }) {
     setItems((all) => all.filter((x) => x.id !== p.id));
     for (const url of demo ? [] : p.images || []) await api(`/storage/v1/object/photos/${url.split("/").pop()}`, { token, method: "DELETE" }).catch(() => {});
   });
+  const rename = (e) => { e.preventDefault(); run(async () => {
+    const title = renaming.title.trim();
+    if (!title) throw new Error("Enter a title.");
+    const rows = demo ? [renaming] : await api(`/rest/v1/items?id=eq.${renaming.id}`, { token, method: "PATCH", headers: json, body: JSON.stringify({ title }) });
+    if (!rows.length) throw new Error("You don't have permission to do that.");
+    setItems((all) => all.map((x) => (x.id === renaming.id ? { ...x, title } : x)));
+    setRenaming(null); setNote("Property renamed.");
+  }); };
   const edit = (p) => { setItem(p); setFiles([]); setStep(0); setTab("add"); };
   const next = (e) => { if ([...e.currentTarget.form.querySelectorAll(`[data-step="${step}"] :is(input,select,textarea)`)].every((x) => x.reportValidity())) setStep(step + 1); };
   const input = (k, label, props) => <Field label={label}><input {...props} {...bind(item, setItem, k)} /></Field>;
   if (!token) return <Login demo={demo} message={denied} onToken={(t) => { setDenied(""); keep(t); }} />;
   if (!me) return <p className="p-8" role="status">Checking your access…</p>;
   const can = (p) => me.is_admin || me.perms.includes(p);
-  const view = !["dashboard", "crm"].includes(tab) || can("view_enquiries") ? tab : "properties";
-  const nav = [["dashboard", "Dashboard", FaChartPie], ["properties", "Properties", FaHouse], ["crm", "Follow-ups", FaUsers], ["add", "Add", FaPlus], ["team", "Staff access", FaUserShield]]
-    .filter(([k]) => ({ properties: true, add: can("listings"), team: me.is_admin }[k] ?? can("view_enquiries")));
+  const view = tab === "add" && !can("listings") || tab === "team" && !me.is_admin ? "properties" : tab;
+  const nav = [["properties", "Properties", FaHouse], ["add", "Add property", FaPlus], ["team", "Staff access", FaUserShield]]
+    .filter(([k]) => ({ properties: true, add: can("listings"), team: me.is_admin }[k]));
   const listed = items.filter((p) => (!only || p.status === only) && `${p.title} ${p.location} ${p.ptype} ${p.id}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-[#10224D] md:pl-56">
@@ -92,12 +99,10 @@ export function Admin({ items, setItems }) {
         </nav>
       </header>
       <div className="mx-auto max-w-6xl space-y-4 p-4 md:p-6">
-        <h1 className="text-3xl">{{ dashboard: "Business overview", properties: "Properties", crm: "Follow-ups", add: item.id ? "Edit property" : "Add property", team: "Staff access" }[view]}</h1>
-        {demo && <p className="rounded-lg border border-amber-500 bg-amber-50 p-2 text-sm">Preview mode with made-up enquiries. Changes are lost on reload.</p>}
-        <p role="status" className="font-semibold">{note || error}</p>
-        {view === "dashboard" && <Dashboard leads={leads} scores={scores} items={items} openFollowups={() => setTab("crm")} />}
-        {(view === "crm" || view === "properties") && <input type="search" aria-label="Search" placeholder={view === "crm" ? "Search client, phone or property" : "Search title, location, type or ID"} className={box} value={search} onChange={(e) => setSearch(e.target.value)} />}
-        {view === "crm" && <FollowUps leads={leads} move={move} canMove={can("update_enquiries")} search={search.toLowerCase()} />}
+        <h1 className="text-3xl">{{ properties: "Properties", add: item.id ? "Edit property" : "Add property", team: "Staff access" }[view]}</h1>
+        {demo && <p className="rounded-lg border border-amber-500 bg-amber-50 p-2 text-sm">Preview mode. Changes are lost on reload.</p>}
+        <p role="status" className="font-semibold">{note}</p>
+        {view === "properties" && <input type="search" aria-label="Search" placeholder="Search title, location, type or ID" className={box} value={search} onChange={(e) => setSearch(e.target.value)} />}
         {view === "team" && me.is_admin && <Team token={token} />}
         {view === "properties" && (<>
           <select aria-label="Filter by availability" className="rounded-lg border bg-white p-2" value={only} onChange={(e) => setOnly(e.target.value)}><option value="">All statuses</option>{[...new Set(items.map((p) => p.status))].map((v) => <option key={v}>{v}</option>)}</select>
@@ -108,14 +113,22 @@ export function Admin({ items, setItems }) {
                 <img src={p.images?.[0]} alt="" className="h-40 w-full object-cover" />
                 <div className="space-y-1 p-4">
                   <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold">{p.status} · {CATS[p.category]}</span>
-                  <h2 className="text-xl">{p.title}</h2>
+                  {renaming?.id === p.id ? (
+                    <form onSubmit={rename} onKeyDown={(e) => e.key === "Escape" && setRenaming(null)} className="space-y-2">
+                      <input autoFocus required aria-label="New title" className={box} value={renaming.title} onChange={(e) => setRenaming({ ...renaming, title: e.target.value })} />
+                      <div className="flex gap-2">
+                        <button disabled={busy} className="min-h-11 flex-1 rounded-lg bg-[#10224D] font-semibold text-white">{busy ? "Please wait" : "Save name"}</button>
+                        <button type="button" className="min-h-11 flex-1 rounded-lg border" onClick={() => setRenaming(null)}>Cancel</button>
+                      </div>
+                    </form>
+                  ) : <h2 className="text-xl">{p.title}</h2>}
                   <p className="text-sm text-slate-600">{p.location} · {p.ptype}</p>
                   <p className="font-bold">{p.price ? money(p.price) : "No price set"}</p>
-                  <p className="text-sm">{enquiriesFor(leads, p)} enquiries{p.created_at && ` · listed ${Math.floor((Date.now() - new Date(p.created_at)) / 864e5)} days`}</p>
-                  <div className="flex gap-2 pt-2">
-                    <a className="flex-1 rounded-lg border py-2 text-center" href={`#/property/${p.id}`}>View</a>
-                    {can("listings") && <button className="flex-1 rounded-lg border py-2" onClick={() => edit(p)}>Edit</button>}
-                    {can("delete") && <button disabled={busy} className="flex-1 rounded-lg border border-red-300 py-2 text-red-700" onClick={() => { setNote(""); setRemoving(p); }}>Delete</button>}
+                  <div className="flex flex-wrap gap-2 pt-2">
+                    <a className="flex min-h-11 flex-1 items-center justify-center rounded-lg border px-3" href={`#/property/${p.id}`}>View</a>
+                    {can("listings") && <button className="min-h-11 flex-1 rounded-lg border px-3" onClick={() => { setNote(""); setRenaming({ id: p.id, title: p.title }); }}>Rename</button>}
+                    {can("listings") && <button className="min-h-11 flex-1 rounded-lg border px-3" onClick={() => edit(p)}>Edit</button>}
+                    {can("delete") && <button disabled={busy} className="min-h-11 flex-1 rounded-lg border border-red-300 px-3 text-red-700" onClick={() => { setNote(""); setRemoving(p); }}>Delete</button>}
                   </div>
                 </div>
               </article>
