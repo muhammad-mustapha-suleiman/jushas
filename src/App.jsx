@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import HERO from "./assets/hero.jpg";
 import LOGO from "./assets/logo.jpg";
 import { SUPABASE_URL, api } from "./lib/api.jsx";
-import { NAVY, GOLD, WA, ask, NAME, CATS, SERVICES, STEPS, FAQ, NAV, SAMPLES } from "./lib/data.jsx";
+import { NAVY, GOLD, WA, ask, NAME, CATS, CATEGORIES, BADGES, SERVICES, STEPS, FAQ, NAV, SAMPLES } from "./lib/data.jsx";
 import { heading, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section } from "./components/ui.jsx";
 import { PropertyCard } from "./components/PropertyCard.jsx";
 import { Enquiry } from "./components/Enquiry.jsx";
 import { ContactButton } from "./components/ContactButton.jsx";
 import { SocialLinks } from "./components/SocialLinks.jsx";
 import { FaPhone, FaWhatsapp, FaEnvelope } from "react-icons/fa6";
+import { Partners } from "./components/Partners.jsx";
 import { SearchCard } from "./components/SearchCard.jsx";
 import { Admin } from "./pages/Admin.jsx";
 
@@ -44,6 +45,15 @@ export default function Site() {
   const grid = (list) => <div className="cards">{list.map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div>;
   const status = load === "loading" ? "Loading properties" : load === "error" ? "Properties could not load. Please call us." : "";
   const searchProps = { f, set, locations: uniq("location"), types: uniq("ptype"), count: results.length, onClear: () => setF(NOFILTER) };
+  const browse = (category) => { setF({ ...NOFILTER, category }); setCount(9); go("properties"); };
+  const tile = "flex flex-col items-start h-full w-full rounded-xl border border-slate-200 bg-white p-5 text-left hover:border-slate-400";
+  const about = (name, text, action) => <><h3 style={heading}>{name}</h3><span className="mt-1 block text-slate-600">{text}</span><span className="mt-3 block text-sm font-semibold underline underline-offset-4">{action}</span></>;
+  const categories = (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <li><a className={tile} href={ask("Hello, I want to sell my property.")} target="_blank" rel="noreferrer">{about("Sell", "Own a property? We help you find a buyer.", "Talk to us on WhatsApp")}</a></li>
+      {CATEGORIES.map(([k, name, text]) => <li key={k}><button type="button" className={tile} onClick={() => browse(k)}>{about(name, text, "View listings")}</button></li>)}
+    </ul>
+  );
   const services = (
     <div className="grid gap-x-10 md:grid-cols-2">
       {SERVICES.map(([t, d]) => <div key={t} className="border-t border-slate-300 py-6"><h3 style={heading}>{t}</h3><p className="mb-3 mt-2 max-w-prose text-slate-600">{d}</p><a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={ask(`Hello, I need help with ${t.toLowerCase()}.`)} target="_blank" rel="noreferrer"><FaWhatsapp className="mr-2 inline" aria-hidden="true" />Ask about {t.toLowerCase()}</a></div>)}
@@ -92,7 +102,7 @@ export default function Site() {
             <p className="text-slate-600">{property.location}</p>
             <p className="mt-3 text-2xl font-bold tabular-nums" style={heading}>{money(property.price)}</p>
             <p className="mt-4 max-w-prose whitespace-pre-line">{property.description}</p>
-            <dl className="mt-5 grid grid-cols-2 gap-3 border-t pt-4">{[["Category", CATS[property.category]], ["Type", property.ptype], ["Availability", property.status], ["Bedrooms", property.beds], ["Bathrooms", property.baths], ["Size", property.size]].filter((r) => r[1]).map(([k, v]) => <div key={k}><dt className="text-sm text-slate-600">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
+            <dl className="mt-5 grid grid-cols-2 gap-3 border-t pt-4">{[["Category", BADGES[property.category]], ["Type", property.ptype], ["Availability", property.status], ["Bedrooms", property.beds], ["Bathrooms", property.baths], ["Size", property.size]].filter((r) => r[1]).map(([k, v]) => <div key={k}><dt className="text-sm text-slate-600">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
           </div>
           <div><h2 className="mb-4 text-2xl" style={heading}>Request an inspection or ask a question</h2><Enquiry key={property.id} property={property} kind="Inspection request" /></div>
         </div>
@@ -106,6 +116,7 @@ export default function Site() {
       <Section h1 title="About J-UsHas Properties"><p className="max-w-prose text-lg">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We buy and sell houses, land, shops and stores, and rent out shops and stores. We also build houses, sell building materials and offer interior design, modelling, property consultation and property management. We start by listening to what you need, then discuss the options with you.</p></Section>
       <Section tint title="How we work">{process}</Section>
       <Section title="Questions">{faq}</Section>
+      <Section tint title="Our business partners"><Partners /></Section>
     </>
   );
   else if (page === "contact") view = <Section h1 title="Contact us">{contact}</Section>;
@@ -124,11 +135,13 @@ export default function Site() {
       <div className="wrap relative z-10 -mt-16 !max-w-5xl">
         <SearchCard {...searchProps} onSubmit={() => go("properties")} />
       </div>
+      <Section title="What are you looking for?">{categories}</Section>
       <Section title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p><div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">{items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 4).map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div></Section>
       <Section tint title="Professional services">{services}</Section>
-      <Section title="How it works">{process}</Section>
-      <Section tint title="Questions">{faq}</Section>
-      <Section title="Send an enquiry">{contact}</Section>
+      <Section title="Our business partners"><Partners /></Section>
+      <Section tint title="How it works">{process}</Section>
+      <Section title="Questions">{faq}</Section>
+      <Section tint title="Send an enquiry">{contact}</Section>
     </>
   );
 

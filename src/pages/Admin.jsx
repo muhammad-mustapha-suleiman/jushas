@@ -5,10 +5,10 @@ import LOGO from "../assets/logo.jpg";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
 import { FaHouse, FaPlus, FaRightFromBracket, FaUserShield } from "react-icons/fa6";
 import { SUPABASE_URL, DEMO_ON, api, json, shrink } from "../lib/api.jsx";
-import { CATS, NAME } from "../lib/data.jsx";
+import { BADGES, NAME } from "../lib/data.jsx";
 import { box, btn, primary, money, Field, Select, card } from "../components/ui.jsx";
 
-const TYPES = ["Detached duplex", "Semi-detached duplex", "Terrace house", "Bungalow", "Apartment", "Villa", "House", "Land", "Office", "Shop", "Warehouse"];
+const TYPES = ["Detached duplex", "Semi-detached duplex", "Terrace house", "Bungalow", "Apartment", "Villa", "House", "Land", "Office", "Shop", "Warehouse", "Plaza", "Service apartment", "Farmland", "Event hall"];
 const STATUS = ["Available", "Reserved", "Under offer", "Sold", "Let", "Unavailable"];
 const STEPS = ["Details", "Location", "Price", "Photos"];
 const BLANK = { category: "sale", title: "", ptype: "", location: "", price: "", beds: "", baths: "", size: "", status: "Available", description: "" };
@@ -112,7 +112,7 @@ export function Admin({ items, setItems }) {
               <article key={p.id} className={card + " !p-0 overflow-hidden"}>
                 <img src={p.images?.[0]} alt="" className="h-40 w-full object-cover" />
                 <div className="space-y-1 p-4">
-                  <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold">{p.status} · {CATS[p.category]}</span>
+                  <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold">{p.status} · {BADGES[p.category]}</span>
                   {renaming?.id === p.id ? (
                     <form onSubmit={rename} onKeyDown={(e) => e.key === "Escape" && setRenaming(null)} className="space-y-2">
                       <input autoFocus required aria-label="New title" className={box} value={renaming.title} onChange={(e) => setRenaming({ ...renaming, title: e.target.value })} />
@@ -139,7 +139,7 @@ export function Admin({ items, setItems }) {
         <form onSubmit={save} onKeyDown={(e) => { if (e.key === "Enter" && step < 3 && e.target.tagName === "INPUT") e.preventDefault(); }} className={view === "add" ? card + " max-w-2xl space-y-4" : "hidden"}>
           <ol className="flex flex-wrap gap-2 text-xs font-bold">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? "step" : undefined} className={`min-w-[5rem] flex-1 border-t-4 pt-1 ${i <= step ? "border-[#D5AA4C]" : "border-slate-200 text-slate-500"}`}>{i + 1}. {t}</li>)}</ol>
           <div data-step="0" className={step === 0 ? "space-y-3" : "hidden"}>
-            <Select label="Listing category" value={item.category} onChange={(v) => setItem({ ...item, category: v })} options={Object.entries(CATS)} />
+            <Select label="Listing category" value={item.category} onChange={(v) => setItem({ ...item, category: v })} options={Object.entries(BADGES)} />
             <Field label="Property type"><select required {...bind(item, setItem, "ptype")}><option value="">Choose a type</option>{[...new Set([...TYPES, item.ptype].filter(Boolean))].map((v) => <option key={v}>{v}</option>)}</select></Field>
             {input("title", "Listing title", { required: view === "add" })}
             <Field label="Description"><textarea rows={4} {...bind(item, setItem, "description")} /></Field>
