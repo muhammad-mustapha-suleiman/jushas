@@ -4,7 +4,7 @@ import LOGO from "./assets/logo.jpg";
 import { Feedback } from "./pages/Feedback.jsx";
 import { SUPABASE_URL, api } from "./lib/api.jsx";
 import { NAVY, GOLD, WA, ask, NAME, CATS, SERVICES, STEPS, FAQ, NAV, SAMPLES } from "./lib/data.jsx";
-import { serif, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section } from "./components/ui.jsx";
+import { heading, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section } from "./components/ui.jsx";
 import { PropertyCard } from "./components/PropertyCard.jsx";
 import { Enquiry } from "./components/Enquiry.jsx";
 import { ContactButton } from "./components/ContactButton.jsx";
@@ -42,16 +42,16 @@ export default function Site() {
     `${p.title} ${p.location}`.toLowerCase().includes(f.q.toLowerCase())
   ).sort((a, b) => f.sort === "low" ? (a.price || Infinity) - (b.price || Infinity) : f.sort === "high" ? (b.price || 0) - (a.price || 0) : b.id - a.id);
   const property = items.find((p) => String(p.id) === id);
-  const grid = (list) => <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{list.map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div>;
+  const grid = (list) => <div className="cards">{list.map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div>;
   const status = load === "loading" ? "Loading properties" : load === "error" ? "Properties could not load. Please call us." : "";
   const searchProps = { f, set, locations: uniq("location"), types: uniq("ptype"), count: results.length, onClear: () => setF(NOFILTER) };
   const services = (
     <div className="grid gap-x-10 md:grid-cols-2">
-      {SERVICES.map(([t, d]) => <div key={t} className="border-t border-slate-300 py-5"><h3 className="text-xl" style={serif}>{t}</h3><p className="my-2">{d}</p><a className="font-semibold underline" href={ask(`Hello, I need help with ${t.toLowerCase()}.`)} target="_blank" rel="noreferrer"><FaWhatsapp className="mr-2 inline" aria-hidden="true" />Ask about {t.toLowerCase()}</a></div>)}
+      {SERVICES.map(([t, d]) => <div key={t} className="border-t border-slate-300 py-6"><h3 style={heading}>{t}</h3><p className="mb-3 mt-2 max-w-prose text-slate-600">{d}</p><a className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4" href={ask(`Hello, I need help with ${t.toLowerCase()}.`)} target="_blank" rel="noreferrer"><FaWhatsapp className="mr-2 inline" aria-hidden="true" />Ask about {t.toLowerCase()}</a></div>)}
     </div>
   );
-  const process = <ol className="grid gap-4 md:grid-cols-5">{STEPS.map((s, i) => <li key={s} className="border-t-2 pt-3" style={{ borderColor: GOLD }}><b className="block">{i + 1}</b>{s}</li>)}</ol>;
-  const faq = FAQ.map(([q, a]) => <details key={q} className="border-b py-4"><summary className="cursor-pointer font-semibold">{q}</summary><p className="mt-2">{a}</p></details>);
+  const process = <ol className="fields !items-start !gap-6">{STEPS.map((s, i) => <li key={s} className="border-t-2 pt-3" style={{ borderColor: GOLD }}><b className="mb-1 block font-display text-2xl">{i + 1}</b>{s}</li>)}</ol>;
+  const faq = FAQ.map(([q, a]) => <details key={q} className="max-w-3xl border-b py-4"><summary className="cursor-pointer py-1 text-lg font-semibold">{q}</summary><p className="mt-2 max-w-prose text-slate-600">{a}</p></details>);
   const contact = (
     <div className="grid gap-10 md:grid-cols-2">
       <address className="space-y-6 not-italic">
@@ -69,7 +69,7 @@ export default function Site() {
   else if (page === "properties") view = (
     <Section h1 title="Properties">
       <SearchCard {...searchProps} />
-      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="fields mt-4">
         <Field label="Search"><input className={box} value={f.q} onChange={(e) => set("q")(e.target.value)} /></Field>
         <Field label="Minimum price (₦)"><input type="number" min="0" className={box} value={f.min} onChange={(e) => set("min")(e.target.value)} /></Field>
         <Select label="Bedrooms" value={f.beds} onChange={set("beds")} options={[["", "Any"], ...[1, 2, 3, 4, 5].map((n) => [n, `${n} or more`])]} />
@@ -85,17 +85,17 @@ export default function Site() {
     <>
       <Section>
         <L to="properties" go={go} className="underline">Back to results</L>
-        <div className="mt-5 grid gap-10 lg:grid-cols-2">
+        <div className="mt-6 grid gap-10 lg:grid-cols-2">
           <div>
             <img src={property.images?.[photo] || HERO} alt={`${property.title}, photo ${photo + 1}`} onError={fallback} className="aspect-video w-full rounded-lg object-cover" />
-            {property.images?.length > 1 && <div className="mt-3 flex flex-wrap gap-2">{property.images.map((src, i) => <button key={src} aria-label={`Show photo ${i + 1}`} aria-pressed={photo === i} onClick={() => setPhoto(i)}><img src={src} alt="" className="h-16 w-24 rounded object-cover" /></button>)}</div>}
-            <p className="mt-6 text-3xl" style={serif}>{money(property.price)}</p>
-            <h1 className="text-2xl font-semibold">{property.title}</h1>
-            <p>{property.location}</p>
-            <p className="mt-3 whitespace-pre-line">{property.description}</p>
+            {property.images?.length > 1 && <div className="mt-3 flex flex-wrap gap-2">{property.images.map((src, i) => <button key={src} aria-label={`Show photo ${i + 1}`} aria-pressed={photo === i} onClick={() => setPhoto(i)}><img src={src} alt="" className="h-16 w-24 rounded-lg object-cover" /></button>)}</div>}
+            <h1 className="mt-6 text-3xl" style={heading}>{property.title}</h1>
+            <p className="text-slate-600">{property.location}</p>
+            <p className="mt-3 text-2xl font-bold tabular-nums" style={heading}>{money(property.price)}</p>
+            <p className="mt-4 max-w-prose whitespace-pre-line">{property.description}</p>
             <dl className="mt-5 grid grid-cols-2 gap-3 border-t pt-4">{[["Category", CATS[property.category]], ["Type", property.ptype], ["Availability", property.status], ["Bedrooms", property.beds], ["Bathrooms", property.baths], ["Size", property.size]].filter((r) => r[1]).map(([k, v]) => <div key={k}><dt className="text-sm text-slate-600">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>
           </div>
-          <div><h2 className="mb-4 text-2xl" style={serif}>Request an inspection or ask a question</h2><Enquiry key={property.id} property={property} kind="Inspection request" /></div>
+          <div><h2 className="mb-4 text-2xl" style={heading}>Request an inspection or ask a question</h2><Enquiry key={property.id} property={property} kind="Inspection request" /></div>
         </div>
       </Section>
       <Section tint title="Related properties">{grid(items.filter((p) => p.category === property.category && p.id !== property.id).slice(0, 3))}</Section>
@@ -104,26 +104,26 @@ export default function Site() {
   else if (page === "services") view = <Section h1 title="Our Services">{services}</Section>;
   else if (page === "about") view = (
     <>
-      <Section h1 title="About J'USHAS"><p className="max-w-2xl">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We buy and sell houses, land, shops and stores, and rent out shops and stores. We also build houses, sell building materials and offer interior design, modelling, property consultation and property management. We start by listening to what you need, then discuss the options with you.</p></Section>
+      <Section h1 title="About J'USHAS"><p className="max-w-prose text-lg">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We buy and sell houses, land, shops and stores, and rent out shops and stores. We also build houses, sell building materials and offer interior design, modelling, property consultation and property management. We start by listening to what you need, then discuss the options with you.</p></Section>
       <Section tint title="How we work">{process}</Section>
       <Section title="Questions">{faq}</Section>
     </>
   );
   else if (page === "feedback") view = <Feedback />;
   else if (page === "contact") view = <Section h1 title="Contact us">{contact}</Section>;
-  else if (page === "privacy") view = <Section h1 title="Privacy and terms"><p className="max-w-2xl">Draft for company approval. We use the details you send only to respond to your enquiry. Ask us to correct or delete them. Listings are information, not an offer or guarantee; confirm availability, price and documents before paying.</p></Section>;
+  else if (page === "privacy") view = <Section h1 title="Privacy and terms"><p className="max-w-prose text-lg">Draft for company approval. We use the details you send only to respond to your enquiry. Ask us to correct or delete them. Listings are information, not an offer or guarantee; confirm availability, price and documents before paying.</p></Section>;
   else view = (
     <>
       <div className="relative text-white" style={{ background: NAVY }}>
         <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(105deg, rgba(12,30,74,.95) 25%, rgba(12,30,74,.45))" }} />
-        <div className="relative mx-auto max-w-6xl px-5 pb-28 pt-12 md:pb-36 md:pt-24">
-          <h1 className="max-w-3xl text-3xl md:text-6xl" style={{ ...serif, color: "#fff" }}>Buy, rent and manage property in Kano</h1>
-          <p className="mt-4 max-w-xl text-lg">Houses, land and shops to buy, sell or rent, with building, interior design, materials and property management.</p>
+        <div className="wrap relative pb-[clamp(7rem,5rem+8vw,10rem)] pt-[clamp(3rem,1rem+8vw,7rem)]">
+          <h1 className="max-w-[15em] text-display">Buy, rent and manage property in Kano</h1>
+          <p className="mt-5 max-w-[34em] text-lg text-slate-100">Houses, land and shops to buy, sell or rent, with building, interior design, materials and property management.</p>
           <div className="mt-8 flex flex-wrap gap-3"><L to="properties" go={go} className={btn} style={accent}>Find a property</L><L to="contact" go={go} className={btn + " border border-white"}>Talk to us</L></div>
         </div>
       </div>
-      <div className="relative z-10 mx-auto -mt-16 max-w-5xl px-4">
+      <div className="wrap relative z-10 -mt-16 !max-w-5xl">
         <SearchCard {...searchProps} onSubmit={() => go("properties")} />
       </div>
       <Section title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p>{grid(items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 3))}</Section>
@@ -135,17 +135,16 @@ export default function Site() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col bg-white text-slate-800" style={{ fontFamily: "'Source Sans 3', sans-serif" }}>
-      <style>{`@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap'); a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }`}</style>
+    <div className="flex min-h-screen flex-col">
       {page !== "admin" && (
       <header className="sticky top-0 z-30 border-b bg-white" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1">
+        <div className="wrap flex items-center justify-between gap-4 py-1">
           <L to="" go={go}><img src={LOGO} alt={NAME} className="h-11" /></L>
           <button className="p-3 font-semibold lg:hidden" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
+            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
           </button>
-          <nav aria-label="Main" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b bg-white p-4 lg:static lg:flex lg:flex-row lg:items-center lg:gap-6 lg:border-0 lg:p-0`}>
-            {NAV.map(([to, t]) => <L key={to} to={to} go={go} aria-current={page === to ? "page" : undefined} className={`py-2 ${page === to ? "font-bold underline" : ""}`}>{t}</L>)}
+          <nav aria-label="Main" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b bg-white p-4 text-sm font-medium max-lg:max-h-[calc(100dvh-4rem)] max-lg:overflow-y-auto lg:static lg:flex lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:p-0`}>
+            {NAV.map(([to, t]) => <L key={to} to={to} go={go} aria-current={page === to ? "page" : undefined} className={`py-2 ${page === to ? "font-bold underline underline-offset-8" : ""}`}>{t}</L>)}
             <L to="admin" go={go} className="py-2">Staff login</L>
             <L to="contact" go={go} className={btn} style={primary}>Make an enquiry</L>
           </nav>
@@ -154,7 +153,7 @@ export default function Site() {
       )}
       <main id="main" className="flex-1 focus:outline-none" tabIndex={-1}>{view}</main>
       {page !== "admin" && (
-      <footer className="px-5 pt-10 pb-24 text-center text-white" style={{ background: NAVY }}>
+      <footer className="px-5 pb-24 pt-12 text-center text-sm text-white" style={{ background: NAVY }}>
         <p>{NAME} · RC 9607846</p>
         <SocialLinks className="mt-4 justify-center" />
         <p className="mt-3 flex justify-center gap-6"><L to="privacy" go={go} className="underline">Privacy and terms</L><L to="admin" go={go} className="underline">Staff</L></p>

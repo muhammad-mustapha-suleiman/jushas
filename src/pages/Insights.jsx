@@ -39,7 +39,7 @@ export function useLeads(token) {
 
 const Bars = ({ title, rows }) => (
   <section className={card}>
-    <h2 className="mb-3 font-bold">{title}</h2>
+    <h2 className="mb-3 text-xl">{title}</h2>
     {!rows.some((r) => r[1]) && <p className="text-sm text-slate-600">No data in this period.</p>}
     {rows.map(([k, n]) => (
       <div key={k} className="mb-2 text-sm">
@@ -59,7 +59,7 @@ function Trend({ leads }) {
   const max = Math.max(1, ...months.map((m) => m[1]));
   return (
     <section className={card + " lg:col-span-2"}>
-      <h2 className="font-bold">Enquiries and wins, last 6 months</h2>
+      <h2 className="text-xl">Enquiries and wins, last 6 months</h2>
       <p className="text-sm text-slate-600"><span className="text-[#10224D]">■</span> Enquiries <span className="ml-3 text-[#B8860B]">■</span> Of those, now won</p>
       <div className="mt-3 flex h-44 items-end gap-3">
         {months.map(([label, all, won]) => (
@@ -100,7 +100,7 @@ export function Dashboard({ leads, scores, items, openFollowups }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-slate-600">Counts website form enquiries only, not phone calls or direct WhatsApp chats.</p>
         <button type="button" className="rounded-lg border bg-white p-2 text-sm font-semibold" onClick={(e) => { const b = e.currentTarget; navigator.clipboard.writeText(`${location.origin}${location.pathname}#/feedback`).then(() => { b.textContent = "Link copied"; }, () => { b.textContent = "Copy failed: use /#/feedback"; }); }}>Copy client rating link</button><select aria-label="Period" className="rounded-lg border bg-white p-2" value={days} onChange={(e) => setDays(+e.target.value)}>{[7, 30, 90].map((d) => <option key={d} value={d}>Last {d} days</option>)}</select></div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="fields !items-stretch">
         {kpis.map(([k, v, note], i) => <div key={k} className={card + (i === 2 && v ? " !border-red-300" : "")}><p className="text-sm font-semibold text-slate-600">{k}</p><p className="text-3xl font-bold tabular-nums">{v}</p><p className="text-xs text-slate-600">{note}</p></div>)}
       </div>
       {overdue > 0 && <button onClick={openFollowups} className="w-full rounded-2xl bg-[#10224D] p-4 text-left text-white"><b className="text-[#D5AA4C]">Needs attention:</b> {overdue} {overdue === 1 ? "enquiry is" : "enquiries are"} waiting for a first reply. Open follow-ups →</button>}
@@ -128,9 +128,9 @@ export function FollowUps({ leads, move, search, canMove }) {
   };
   return (
     <div className="space-y-3">
-      <div className="flex justify-between gap-2">
+      <div className="flex flex-wrap justify-between gap-2">
         <select aria-label="Filter by stage" className="rounded-lg border bg-white p-2" value={stage} onChange={(e) => setStage(e.target.value)}><option value="">All stages</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
-        <button className="rounded-lg border bg-white px-4 font-semibold" onClick={csv}>Download CSV</button>
+        <button className="min-h-11 rounded-lg border bg-white px-4 font-semibold" onClick={csv}>Download CSV</button>
       </div>
       {!rows.length && <p className={card}>No enquiries match.</p>}
       {rows.map((q) => (
@@ -140,7 +140,7 @@ export function FollowUps({ leads, move, search, canMove }) {
             <p className="text-sm text-slate-600">{q.kind} · {new Date(q.created_at).toLocaleDateString("en-NG")}</p>
             <p className="break-words text-sm">{q.property} {q.message}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <a className="rounded-lg border px-4 py-2 font-semibold" href={`tel:${q.contact.replace(/[^\d+]/g, "")}`}>{q.contact}</a>
             <select disabled={!canMove} aria-label={`Stage for ${q.name}`} className="rounded-lg border p-2" value={q.stage} onChange={(e) => move(q, e.target.value)}>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
           </div>

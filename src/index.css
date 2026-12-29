@@ -1,3 +1,34 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-base text-slate-800 antialiased;
+    font-optical-sizing: auto;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3 {
+    @apply font-display font-semibold;
+    text-wrap: balance;
+  }
+  h1 { @apply text-4xl; }
+  h2 { @apply text-3xl; }
+  h3 { @apply text-xl; }
+  p { text-wrap: pretty; }
+  img { max-width: 100%; }
+  input, select, textarea { min-width: 0; }
+  a:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 0.1875rem solid #2563eb;
+    outline-offset: 0.125rem;
+  }
+}
+
+@layer components {
+  /* Page gutter and section rhythm, fluid from phone to desktop. */
+  .wrap { @apply mx-auto w-full max-w-6xl; padding-inline: clamp(1rem, 4vw, 2rem); }
+  .section-y { padding-block: clamp(3rem, 1.5rem + 5vw, 5.5rem); }
+  /* Columns are added only when each can keep a readable width. */
+  .cards { @apply grid gap-6; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+  .fields { @apply grid items-end gap-3; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+}

@@ -65,7 +65,7 @@ export function Team({ token }) {
     <div className="max-w-2xl space-y-4">
       <p role="status" className="font-semibold">{note}</p>
       <form onSubmit={send} className={card + " space-y-3"}>
-        <h2 className="font-bold">Invite a staff member</h2>
+        <h2 className="text-xl">Invite a staff member</h2>
         <input aria-label="Full name" placeholder="Full name" required className="w-full rounded-lg border p-3" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <input aria-label="Email" placeholder="Email" type="email" required className="w-full rounded-lg border p-3" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <Checks value={form.perms} onChange={(perms) => setForm({ ...form, perms })} />
@@ -73,7 +73,7 @@ export function Team({ token }) {
       </form>
       {staff.filter((s) => !s.is_admin).map((s) => (
         <section key={s.user_id} className={card}>
-          <h3 className="font-bold">{s.name} {!s.active && <span className="rounded-full bg-red-100 px-2 text-xs text-red-800">Access revoked</span>}</h3>
+          <h3>{s.name} {!s.active && <span className="rounded-full bg-red-100 px-2 text-xs text-red-800">Access revoked</span>}</h3>
           <p className="break-all text-sm text-slate-600">{s.email}</p>
           {s.active && <Checks value={s.perms} onChange={(perms) => change(s, { perms })} />}
           {s.active && <button className="mr-2 mt-2 min-h-11 rounded-lg border px-4 font-semibold" onClick={() => setResetting(s)}>Reset password</button>}

@@ -1,8 +1,8 @@
 import { FaLocationDot, FaBuilding, FaHouse, FaNairaSign, FaMagnifyingGlass } from "react-icons/fa6";
 import { NAVY, CATS } from "../lib/data.jsx";
-import { serif } from "./ui.jsx";
+import { heading } from "./ui.jsx";
 
-const control = "h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600";
+const control = "min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 focus:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600";
 
 const Row = ({ icon: Icon, label, className = "", children }) => (
   <label className={`block min-w-0 ${className}`}>
@@ -17,9 +17,9 @@ export function SearchCard({ f, set, locations, types, count, onSubmit, onClear 
   return (
     <form role="search" aria-label="Search properties" onSubmit={(e) => { e.preventDefault(); onSubmit?.(); }} className="rounded-3xl border border-slate-100 bg-white p-4 text-slate-800 shadow-xl md:p-6">
       <span className="mb-4 block h-1 w-14 rounded-full" style={{ background: NAVY }} />
-      <h2 className="text-3xl" style={serif}>Search properties</h2>
+      <h2 className="text-2xl" style={heading}>Search properties</h2>
       <p className="mb-4 mt-1 text-slate-600">Find your dream home with ease.</p>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:items-end">
+      <div className="fields">
         <Row icon={FaHouse} label="Category">
           <select className={control} value={f.category} onChange={(e) => set("category")(e.target.value)}>{options([["", ""], ...Object.entries(CATS)], "All")}</select>
         </Row>
@@ -33,7 +33,7 @@ export function SearchCard({ f, set, locations, types, count, onSubmit, onClear 
           <input className={control} inputMode="numeric" placeholder="Enter amount" value={f.max ? Number(f.max).toLocaleString("en-NG") : ""} onChange={(e) => set("max")(e.target.value.replace(/\D/g, "").slice(0, 13))} />
         </Row>
         {onSubmit && (
-          <button className="col-span-2 flex h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold text-white md:col-span-4" style={{ background: NAVY }}>
+          <button className="col-span-full flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 font-semibold text-white" style={{ background: NAVY }}>
             <FaMagnifyingGlass aria-hidden="true" />Search properties{count ? ` (${count})` : ""}
           </button>
         )}

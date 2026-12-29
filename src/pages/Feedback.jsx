@@ -17,8 +17,8 @@ export function Feedback() {
   return (
     <Section h1 title="How did we do?">
       <form onSubmit={send} className="max-w-md space-y-4">
-        <fieldset><legend className="mb-2">1 is poor, 5 is excellent</legend><div className="flex gap-4">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="p-2"><input type="radio" name="score" required checked={score === n} onChange={() => setScore(n)} /> {n}</label>)}</div></fieldset>
-        <label className="block">Comment (optional)<textarea className={box} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
+        <fieldset><legend className="mb-2">1 is poor, 5 is excellent</legend><div className="flex flex-wrap gap-x-4">{[1, 2, 3, 4, 5].map((n) => <label key={n} className="p-2"><input type="radio" name="score" required checked={score === n} onChange={() => setScore(n)} /> {n}</label>)}</div></fieldset>
+        <label className="block text-sm font-semibold">Comment (optional)<textarea className={box + " mt-1 font-normal"} rows={4} value={comment} onChange={(e) => setComment(e.target.value)} /></label>
         <button className={btn} style={primary}>Send feedback</button>
         <p role="status">{note}</p>
       </form>

@@ -81,7 +81,7 @@ export function Admin({ items, setItems }) {
         <div className="flex items-center justify-between bg-[#10224D] px-4 py-2 md:hidden">
           <img src={LOGO} alt={NAME} className="h-11 rounded-lg bg-white px-2 py-1" />
           <button type="button" className="grid h-11 w-11 place-items-center" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="staff-menu" onClick={() => setMenu(!menu)}>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
+            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
           </button>
         </div>
         <nav id="staff-menu" aria-label="Staff" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 bg-[#10224D] p-3 shadow-xl md:static md:flex md:h-full md:shadow-none`}>
@@ -92,7 +92,7 @@ export function Admin({ items, setItems }) {
         </nav>
       </header>
       <div className="mx-auto max-w-6xl space-y-4 p-4 md:p-6">
-        <h1 className="text-2xl font-bold">{{ dashboard: "Business overview", properties: "Properties", crm: "Follow-ups", add: item.id ? "Edit property" : "Add property", team: "Staff access" }[view]}</h1>
+        <h1 className="text-3xl">{{ dashboard: "Business overview", properties: "Properties", crm: "Follow-ups", add: item.id ? "Edit property" : "Add property", team: "Staff access" }[view]}</h1>
         {demo && <p className="rounded-lg border border-amber-500 bg-amber-50 p-2 text-sm">Preview mode with made-up enquiries. Changes are lost on reload.</p>}
         <p role="status" className="font-semibold">{note || error}</p>
         {view === "dashboard" && <Dashboard leads={leads} scores={scores} items={items} openFollowups={() => setTab("crm")} />}
@@ -102,13 +102,13 @@ export function Admin({ items, setItems }) {
         {view === "properties" && (<>
           <select aria-label="Filter by availability" className="rounded-lg border bg-white p-2" value={only} onChange={(e) => setOnly(e.target.value)}><option value="">All statuses</option>{[...new Set(items.map((p) => p.status))].map((v) => <option key={v}>{v}</option>)}</select>
           {!listed.length && <p className={card}>No properties match.</p>}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="cards !gap-4">
             {listed.map((p) => (
               <article key={p.id} className={card + " !p-0 overflow-hidden"}>
                 <img src={p.images?.[0]} alt="" className="h-40 w-full object-cover" />
                 <div className="space-y-1 p-4">
                   <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold">{p.status} · {CATS[p.category]}</span>
-                  <h2 className="font-bold">{p.title}</h2>
+                  <h2 className="text-xl">{p.title}</h2>
                   <p className="text-sm text-slate-600">{p.location} · {p.ptype}</p>
                   <p className="font-bold">{p.price ? money(p.price) : "No price set"}</p>
                   <p className="text-sm">{enquiriesFor(leads, p)} enquiries{p.created_at && ` · listed ${Math.floor((Date.now() - new Date(p.created_at)) / 864e5)} days`}</p>
@@ -124,7 +124,7 @@ export function Admin({ items, setItems }) {
         </>)}
         {removing && <ConfirmModal title="Delete property?" message={`"${removing.title}" and its photos will be removed. This cannot be undone.`} action="Delete" busy={busy} onCancel={() => setRemoving(null)} onConfirm={async () => { await remove(removing); setRemoving(null); }} />}
         <form onSubmit={save} onKeyDown={(e) => { if (e.key === "Enter" && step < 3 && e.target.tagName === "INPUT") e.preventDefault(); }} className={view === "add" ? card + " max-w-2xl space-y-4" : "hidden"}>
-          <ol className="flex gap-2 text-xs font-bold">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? "step" : undefined} className={`flex-1 border-t-4 pt-1 ${i <= step ? "border-[#D5AA4C]" : "border-slate-200 text-slate-500"}`}>{i + 1}. {t}</li>)}</ol>
+          <ol className="flex flex-wrap gap-2 text-xs font-bold">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? "step" : undefined} className={`min-w-[5rem] flex-1 border-t-4 pt-1 ${i <= step ? "border-[#D5AA4C]" : "border-slate-200 text-slate-500"}`}>{i + 1}. {t}</li>)}</ol>
           <div data-step="0" className={step === 0 ? "space-y-3" : "hidden"}>
             <Select label="Listing category" value={item.category} onChange={(v) => setItem({ ...item, category: v })} options={Object.entries(CATS)} />
             <Field label="Property type"><select required {...bind(item, setItem, "ptype")}><option value="">Choose a type</option>{[...new Set([...TYPES, item.ptype].filter(Boolean))].map((v) => <option key={v}>{v}</option>)}</select></Field>
