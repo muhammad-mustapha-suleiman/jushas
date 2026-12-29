@@ -5,7 +5,7 @@ import LOGO from "../assets/logo.jpg";
 import { Dashboard, FollowUps, useLeads, enquiriesFor, card } from "./Insights.jsx";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
 import { FaChartPie, FaHouse, FaUsers, FaPlus, FaRightFromBracket, FaUserShield } from "react-icons/fa6";
-import { SUPABASE_URL, api, json, shrink } from "../lib/api.jsx";
+import { SUPABASE_URL, DEMO_ON, api, json, shrink } from "../lib/api.jsx";
 import { CATS, NAME } from "../lib/data.jsx";
 import { box, btn, primary, money, Field, Select, Section } from "../components/ui.jsx";
 
@@ -15,7 +15,7 @@ const STEPS = ["Details", "Location", "Price", "Photos"];
 const BLANK = { category: "sale", title: "", ptype: "", location: "", price: "", beds: "", baths: "", size: "", status: "Available", description: "" };
 
 export function Admin({ items, setItems }) {
-  const [token, setToken] = useState(() => { const t = sessionStorage.getItem("staff") || ""; return t === "demo" && !import.meta.env.DEV ? "" : t; });
+  const [token, setToken] = useState(() => { const t = sessionStorage.getItem("staff") || ""; return t === "demo" && !DEMO_ON ? "" : t; });
   const [me, setMe] = useState(null);
   const [denied, setDenied] = useState("");
   const [tab, setTab] = useState("dashboard");
@@ -34,7 +34,7 @@ export function Admin({ items, setItems }) {
       api(`/rest/v1/staff?select=*&user_id=eq.${id}`, { token }).then(([row]) => (row?.active ? setMe(row) : out("This account does not have staff access."))).catch((e) => out(e.message));
     } catch { out("Sign in again."); }
   }, [token, tab]);
-  const demo = import.meta.env.DEV && !SUPABASE_URL;
+  const demo = DEMO_ON && !SUPABASE_URL;
   const keep = (t) => { t ? sessionStorage.setItem("staff", t) : sessionStorage.removeItem("staff"); setToken(t); };
   const [item, setItem] = useState(BLANK);
   const [files, setFiles] = useState([]);

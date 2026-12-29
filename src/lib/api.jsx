@@ -18,3 +18,6 @@ export async function shrink(file) {
   return new Promise((done) => c.toBlob(done, "image/jpeg", 0.82));
 }
 
+
+// Demo mode: on your computer, or on a deployed site with VITE_DEMO=true. It stays off once Supabase is connected.
+export const DEMO_ON = import.meta.env.DEV || import.meta.env.VITE_DEMO === "true";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, json, SUPABASE_URL } from "../lib/api.jsx";
+import { api, json, SUPABASE_URL, DEMO_ON } from "../lib/api.jsx";
 
 export const STAGES = ["New", "Contacted", "Qualified", "Inspection", "Negotiation", "Won", "Lost"];
 export const card = "rounded-2xl border border-slate-200 bg-white p-4 shadow-sm";
@@ -19,7 +19,7 @@ async function readAll(path, token) {
 }
 
 export function useLeads(token) {
-  const [leads, setLeads] = useState(SUPABASE_URL ? [] : import.meta.env.DEV ? DEMO : []);
+  const [leads, setLeads] = useState(SUPABASE_URL ? [] : DEMO_ON ? DEMO : []);
   const [scores, setScores] = useState([]);
   const [error, setError] = useState("");
   useEffect(() => {
