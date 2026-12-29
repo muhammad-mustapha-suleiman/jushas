@@ -124,7 +124,7 @@ export default function Site() {
       <div className="wrap relative z-10 -mt-16 !max-w-5xl">
         <SearchCard {...searchProps} onSubmit={() => go("properties")} />
       </div>
-      <Section title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p>{grid(items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 3))}</Section>
+      <Section title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p><div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">{items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 4).map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div></Section>
       <Section tint title="Professional services">{services}</Section>
       <Section title="How it works">{process}</Section>
       <Section tint title="Questions">{faq}</Section>
