@@ -114,7 +114,7 @@ export function Dashboard({ leads, scores, items, openFollowups }) {
   );
 }
 
-export function FollowUps({ leads, move, search }) {
+export function FollowUps({ leads, move, search, canMove }) {
   const [stage, setStage] = useState("");
   const rows = leads.filter((q) => (!stage || q.stage === stage) && `${q.name} ${q.contact} ${q.property} ${q.kind}`.toLowerCase().includes(search)).sort((a, b) => late(b) - late(a));
   const csv = () => {
@@ -142,7 +142,7 @@ export function FollowUps({ leads, move, search }) {
           </div>
           <div className="flex items-center gap-2">
             <a className="rounded-lg border px-4 py-2 font-semibold" href={`tel:${q.contact.replace(/[^\d+]/g, "")}`}>{q.contact}</a>
-            <select aria-label={`Stage for ${q.name}`} className="rounded-lg border p-2" value={q.stage} onChange={(e) => move(q, e.target.value)}>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
+            <select disabled={!canMove} aria-label={`Stage for ${q.name}`} className="rounded-lg border p-2" value={q.stage} onChange={(e) => move(q, e.target.value)}>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
           </div>
         </div>
       ))}

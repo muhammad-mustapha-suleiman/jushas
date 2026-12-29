@@ -4,8 +4,11 @@ Run: `npm install`, then `npm run dev`. Build: `npm run build` (deploy `dist/`).
 
 ## Go live
 1. Create a Supabase project, run `supabase/schema.sql`, then `supabase/002_grants_and_stages.sql`.
-2. In Authentication, **turn off public sign-ups** (any signed-in user counts as staff), then add staff users.
-3. Copy `.env.example` to `.env` and fill in the URL and anon key. Never use the service role key.
+2. Run `supabase/003_staff_access.sql`. In Authentication, turn off public sign-ups.
+3. In Authentication > Users, create the administrator, then run the commented line at the end of `003_staff_access.sql` with that email.
+4. In Authentication > URL Configuration, set the Site URL to your Netlify address and add it (with `/`) to Redirect URLs.
+5. In Netlify, add `SUPABASE_SERVICE_ROLE_KEY` as a secret. Never put it in a `VITE_` variable.
+6. Copy `.env.example` to `.env` and fill in the URL and anon key.
 
 ## Pages
 - `/#/admin`: staff dashboard and listings.

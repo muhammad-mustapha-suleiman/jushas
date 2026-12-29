@@ -1,7 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Login } from "./Login.jsx";
+import { Team } from "./Team.jsx";
+import LOGO from "../assets/logo.jpg";
 import { Dashboard, FollowUps, useLeads, enquiriesFor, card } from "./Insights.jsx";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
-import { FaChartPie, FaHouse, FaUsers, FaPlus, FaRightFromBracket } from "react-icons/fa6";
+import { FaChartPie, FaHouse, FaUsers, FaPlus, FaRightFromBracket, FaUserShield } from "react-icons/fa6";
 import { SUPABASE_URL, api, json, shrink } from "../lib/api.jsx";
 import { CATS, NAME } from "../lib/data.jsx";
 import { box, btn, primary, money, Field, Select, Section } from "../components/ui.jsx";
@@ -13,15 +16,26 @@ const BLANK = { category: "sale", title: "", ptype: "", location: "", price: "",
 
 export function Admin({ items, setItems }) {
   const [token, setToken] = useState(() => { const t = sessionStorage.getItem("staff") || ""; return t === "demo" && !import.meta.env.DEV ? "" : t; });
+  const [me, setMe] = useState(null);
+  const [denied, setDenied] = useState("");
   const [tab, setTab] = useState("dashboard");
   const [step, setStep] = useState(0);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState("");
   const [only, setOnly] = useState("");
-  const { leads, scores, error, move } = useLeads(token);
+  const { leads, scores, error, move } = useLeads(me?.is_admin || me?.perms.includes("view_enquiries") ? token : "");
+  // The database enforces these permissions; this only decides what to show.
+  useEffect(() => {
+    if (!token) return setMe(null);
+    if (demo) return setMe({ is_admin: true, perms: [] });
+    const out = (why) => { setDenied(why); keep(""); };
+    try {
+      const id = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+      api(`/rest/v1/staff?select=*&user_id=eq.${id}`, { token }).then(([row]) => (row?.active ? setMe(row) : out("This account does not have staff access."))).catch((e) => out(e.message));
+    } catch { out("Sign in again."); }
+  }, [token, tab]);
   const demo = import.meta.env.DEV && !SUPABASE_URL;
   const keep = (t) => { t ? sessionStorage.setItem("staff", t) : sessionStorage.removeItem("staff"); setToken(t); };
-  const [login, setLogin] = useState({ email: "", password: "" });
   const [item, setItem] = useState(BLANK);
   const [files, setFiles] = useState([]);
   const [note, setNote] = useState("");
@@ -29,11 +43,6 @@ export function Admin({ items, setItems }) {
   const [removing, setRemoving] = useState(null);
   const run = async (job) => { setBusy(true); setNote(""); try { await job(); } catch (e) { setNote(e.message); if (e.message === "Sign in again.") keep(""); } setBusy(false); };
   const bind = (s, set, k) => ({ className: box, value: s[k] ?? "", onChange: (e) => set({ ...s, [k]: e.target.value }) });
-  const signIn = (e) => { e.preventDefault(); run(async () => {
-    if (!SUPABASE_URL) throw new Error("Staff sign-in is not switched on yet. Connect Supabase first.");
-    const d = await api("/auth/v1/token?grant_type=password", { method: "POST", headers: json, body: JSON.stringify(login) });
-    keep(d.access_token);
-  }); };
   const save = (e) => { e.preventDefault(); const form = e.target; run(async () => {
     if (files.some((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 8e6)) throw new Error("Use JPG, PNG or WebP photos under 8 MB.");
     const images = demo ? files.map((f) => URL.createObjectURL(f)) : [];
@@ -46,56 +55,51 @@ export function Admin({ items, setItems }) {
     for (const k of ["price", "beds", "baths"]) data[k] = data[k] === "" || data[k] === null ? null : Number(data[k]);
     if (images.length) data.images = images;
     const [row] = demo ? [{ ...data, id: id || Date.now(), images: data.images || [] }] : await api("/rest/v1/items" + (id ? `?id=eq.${id}` : ""), { token, method: id ? "PATCH" : "POST", headers: json, body: JSON.stringify(data) });
-    if (!row) throw new Error("Sign in again.");
+    if (!row) throw new Error("You don't have permission to do that.");
     setItems((all) => (id ? all.map((x) => (x.id === id ? row : x)) : [row, ...all]));
     setItem(BLANK); setFiles([]); form.reset(); setStep(0); setTab("properties"); setNote("Property saved.");
   }); };
   const remove = (p) => run(async () => {
     const gone = demo ? [p] : await api(`/rest/v1/items?id=eq.${p.id}`, { token, method: "DELETE", headers: json });
-    if (!gone.length) throw new Error("Sign in again.");
+    if (!gone.length) throw new Error("You don't have permission to do that.");
     setItems((all) => all.filter((x) => x.id !== p.id));
     for (const url of demo ? [] : p.images || []) await api(`/storage/v1/object/photos/${url.split("/").pop()}`, { token, method: "DELETE" }).catch(() => {});
   });
   const edit = (p) => { setItem(p); setFiles([]); setStep(0); setTab("add"); };
   const next = (e) => { if ([...e.currentTarget.form.querySelectorAll(`[data-step="${step}"] :is(input,select,textarea)`)].every((x) => x.reportValidity())) setStep(step + 1); };
   const input = (k, label, props) => <Field label={label}><input {...props} {...bind(item, setItem, k)} /></Field>;
-  if (!token) return (
-    <Section h1 title="Staff sign in">
-      <p role="alert">{note}</p>
-      <form onSubmit={signIn} className="max-w-sm space-y-3">
-        <Field label="Email"><input type="email" required {...bind(login, setLogin, "email")} /></Field>
-        <Field label="Password"><input type="password" required {...bind(login, setLogin, "password")} /></Field>
-        <button disabled={busy} className={btn} style={primary}>Sign in</button>
-        {demo && <button type="button" className="block underline" onClick={() => keep("demo")}>Preview without sign-in (your computer only)</button>}
-      </form>
-    </Section>
-  );
-  const nav = [["dashboard", "Dashboard", FaChartPie], ["properties", "Properties", FaHouse], ["crm", "Follow-ups", FaUsers], ["add", "Add", FaPlus]];
+  if (!token) return <Login demo={demo} message={denied} onToken={(t) => { setDenied(""); keep(t); }} />;
+  if (!me) return <p className="p-8" role="status">Checking your access…</p>;
+  const can = (p) => me.is_admin || me.perms.includes(p);
+  const view = !["dashboard", "crm"].includes(tab) || can("view_enquiries") ? tab : "properties";
+  const nav = [["dashboard", "Dashboard", FaChartPie], ["properties", "Properties", FaHouse], ["crm", "Follow-ups", FaUsers], ["add", "Add", FaPlus], ["team", "Staff access", FaUserShield]]
+    .filter(([k]) => ({ properties: true, add: can("listings"), team: me.is_admin }[k] ?? can("view_enquiries")));
   const listed = items.filter((p) => (!only || p.status === only) && `${p.title} ${p.location} ${p.ptype} ${p.id}`.toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="min-h-screen bg-[#F5F7FA] text-[#10224D] md:pl-56">
       <header className="sticky top-0 z-20 text-white md:fixed md:inset-y-0 md:left-0 md:w-56" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
         <div className="flex items-center justify-between bg-[#10224D] px-4 py-2 md:hidden">
-          <b>J'USHAS Staff</b>
+          <img src={LOGO} alt={NAME} className="h-11 rounded-lg bg-white px-2 py-1" />
           <button type="button" className="grid h-11 w-11 place-items-center" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="staff-menu" onClick={() => setMenu(!menu)}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
           </button>
         </div>
         <nav id="staff-menu" aria-label="Staff" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 bg-[#10224D] p-3 shadow-xl md:static md:flex md:h-full md:shadow-none`}>
-        <p className="mb-4 hidden text-lg font-bold md:block">{NAME}</p>
-        {nav.map(([k, t, Icon]) => <button key={k} aria-current={tab === k ? "page" : undefined} onClick={() => { if (k === "add") { setItem(BLANK); setFiles([]); setStep(0); } setTab(k); setNote(""); setMenu(false); }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${tab === k ? "bg-[#D5AA4C] text-[#10224D]" : ""}`}><Icon aria-hidden="true" />{t}</button>)}
+        <img src={LOGO} alt={NAME} className="mb-4 hidden w-full rounded-xl bg-white p-2 md:block" />
+        {nav.map(([k, t, Icon]) => <button key={k} aria-current={view === k ? "page" : undefined} onClick={() => { if (k === "add") { setItem(BLANK); setFiles([]); setStep(0); } setTab(k); setNote(""); setMenu(false); }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${view === k ? "bg-[#D5AA4C] text-[#10224D]" : ""}`}><Icon aria-hidden="true" />{t}</button>)}
         <a href="#/" className="px-3 py-3 text-sm md:mt-auto">View website</a>
         <button onClick={() => keep("")} className="flex min-h-11 items-center gap-3 px-3 text-sm"><FaRightFromBracket aria-hidden="true" />Sign out</button>
         </nav>
       </header>
       <div className="mx-auto max-w-6xl space-y-4 p-4 md:p-6">
-        <h1 className="text-2xl font-bold">{{ dashboard: "Business overview", properties: "Properties", crm: "Follow-ups", add: item.id ? "Edit property" : "Add property" }[tab]}</h1>
+        <h1 className="text-2xl font-bold">{{ dashboard: "Business overview", properties: "Properties", crm: "Follow-ups", add: item.id ? "Edit property" : "Add property", team: "Staff access" }[view]}</h1>
         {demo && <p className="rounded-lg border border-amber-500 bg-amber-50 p-2 text-sm">Preview mode with made-up enquiries. Changes are lost on reload.</p>}
         <p role="status" className="font-semibold">{note || error}</p>
-        {tab === "dashboard" && <Dashboard leads={leads} scores={scores} items={items} openFollowups={() => setTab("crm")} />}
-        {(tab === "crm" || tab === "properties") && <input type="search" aria-label="Search" placeholder={tab === "crm" ? "Search client, phone or property" : "Search title, location, type or ID"} className={box} value={search} onChange={(e) => setSearch(e.target.value)} />}
-        {tab === "crm" && <FollowUps leads={leads} move={move} search={search.toLowerCase()} />}
-        {tab === "properties" && (<>
+        {view === "dashboard" && <Dashboard leads={leads} scores={scores} items={items} openFollowups={() => setTab("crm")} />}
+        {(view === "crm" || view === "properties") && <input type="search" aria-label="Search" placeholder={view === "crm" ? "Search client, phone or property" : "Search title, location, type or ID"} className={box} value={search} onChange={(e) => setSearch(e.target.value)} />}
+        {view === "crm" && <FollowUps leads={leads} move={move} canMove={can("update_enquiries")} search={search.toLowerCase()} />}
+        {view === "team" && me.is_admin && <Team token={token} />}
+        {view === "properties" && (<>
           <select aria-label="Filter by availability" className="rounded-lg border bg-white p-2" value={only} onChange={(e) => setOnly(e.target.value)}><option value="">All statuses</option>{[...new Set(items.map((p) => p.status))].map((v) => <option key={v}>{v}</option>)}</select>
           {!listed.length && <p className={card}>No properties match.</p>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -110,8 +114,8 @@ export function Admin({ items, setItems }) {
                   <p className="text-sm">{enquiriesFor(leads, p)} enquiries{p.created_at && ` · listed ${Math.floor((Date.now() - new Date(p.created_at)) / 864e5)} days`}</p>
                   <div className="flex gap-2 pt-2">
                     <a className="flex-1 rounded-lg border py-2 text-center" href={`#/property/${p.id}`}>View</a>
-                    <button className="flex-1 rounded-lg border py-2" onClick={() => edit(p)}>Edit</button>
-                    <button disabled={busy} className="flex-1 rounded-lg border border-red-300 py-2 text-red-700" onClick={() => { setNote(""); setRemoving(p); }}>Delete</button>
+                    {can("listings") && <button className="flex-1 rounded-lg border py-2" onClick={() => edit(p)}>Edit</button>}
+                    {can("delete") && <button disabled={busy} className="flex-1 rounded-lg border border-red-300 py-2 text-red-700" onClick={() => { setNote(""); setRemoving(p); }}>Delete</button>}
                   </div>
                 </div>
               </article>
@@ -119,15 +123,15 @@ export function Admin({ items, setItems }) {
           </div>
         </>)}
         {removing && <ConfirmModal title="Delete property?" message={`"${removing.title}" and its photos will be removed. This cannot be undone.`} action="Delete" busy={busy} onCancel={() => setRemoving(null)} onConfirm={async () => { await remove(removing); setRemoving(null); }} />}
-        <form onSubmit={save} onKeyDown={(e) => { if (e.key === "Enter" && step < 3 && e.target.tagName === "INPUT") e.preventDefault(); }} className={tab === "add" ? card + " max-w-2xl space-y-4" : "hidden"}>
+        <form onSubmit={save} onKeyDown={(e) => { if (e.key === "Enter" && step < 3 && e.target.tagName === "INPUT") e.preventDefault(); }} className={view === "add" ? card + " max-w-2xl space-y-4" : "hidden"}>
           <ol className="flex gap-2 text-xs font-bold">{STEPS.map((t, i) => <li key={t} aria-current={i === step ? "step" : undefined} className={`flex-1 border-t-4 pt-1 ${i <= step ? "border-[#D5AA4C]" : "border-slate-200 text-slate-500"}`}>{i + 1}. {t}</li>)}</ol>
           <div data-step="0" className={step === 0 ? "space-y-3" : "hidden"}>
             <Select label="Listing category" value={item.category} onChange={(v) => setItem({ ...item, category: v })} options={Object.entries(CATS)} />
             <Field label="Property type"><select required {...bind(item, setItem, "ptype")}><option value="">Choose a type</option>{[...new Set([...TYPES, item.ptype].filter(Boolean))].map((v) => <option key={v}>{v}</option>)}</select></Field>
-            {input("title", "Listing title", { required: tab === "add" })}
+            {input("title", "Listing title", { required: view === "add" })}
             <Field label="Description"><textarea rows={4} {...bind(item, setItem, "description")} /></Field>
           </div>
-          <div data-step="1" className={step === 1 ? "space-y-3" : "hidden"}>{input("location", "Area, town and state", { required: tab === "add" })}</div>
+          <div data-step="1" className={step === 1 ? "space-y-3" : "hidden"}>{input("location", "Area, town and state", { required: view === "add" })}</div>
           <div data-step="2" className={step === 2 ? "grid gap-3 sm:grid-cols-2" : "hidden"}>
             {input("price", item.category === "rent" ? "Rent per year (₦)" : "Price (₦)", { type: "number", min: 0 })}
             <Select label="Availability" value={item.status} onChange={(v) => setItem({ ...item, status: v })} options={[...new Set([...STATUS, item.status])].map((v) => [v, v])} />
@@ -136,7 +140,7 @@ export function Admin({ items, setItems }) {
             {input("size", "Size with unit, e.g. 600 sqm", {})}
           </div>
           <div data-step="3" className={step === 3 ? "space-y-3" : "hidden"}>
-            <Field label={item.id ? "New photos (replace the current ones)" : "Photos"}><input type="file" multiple accept="image/jpeg,image/png,image/webp" required={tab === "add" && !item.id} onChange={(e) => setFiles([...e.target.files])} /></Field>
+            <Field label={item.id ? "New photos (replace the current ones)" : "Photos"}><input type="file" multiple accept="image/jpeg,image/png,image/webp" required={view === "add" && !item.id} onChange={(e) => setFiles([...e.target.files])} /></Field>
             <div className="grid grid-cols-3 gap-2">{files.map((f, i) => <button type="button" key={f.name + i} onClick={() => setFiles([f, ...files.filter((x) => x !== f)])}><img src={URL.createObjectURL(f)} alt={f.name} className="h-24 w-full rounded-lg object-cover" /><span className="text-xs">{i ? "Make cover" : "Cover photo"}</span></button>)}</div>
           </div>
           <div className="flex justify-between gap-2">

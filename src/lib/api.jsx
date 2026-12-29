@@ -4,7 +4,7 @@ export const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
 export async function api(path, { token, headers, ...options } = {}) {
   const res = await fetch(SUPABASE_URL + path, { ...options, headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token || SUPABASE_KEY}`, ...headers } });
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? "Sign in again." : data?.message || data?.error_description || data?.msg || "Request failed.");
+  if (!res.ok) throw new Error(res.status === 401 ? "Sign in again." : res.status === 403 ? "You don't have permission to do that." : data?.message || data?.error_description || data?.msg || "Request failed.");
   return data;
 }
 export const json = { "Content-Type": "application/json", Prefer: "return=representation" };
