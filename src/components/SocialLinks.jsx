@@ -7,7 +7,7 @@ const LABELS = { Facebook: "Facebook page", WhatsApp: "WhatsApp", YouTube: "YouT
 
 export function SocialLinks({ className = "" }) {
   return (
-    <ul aria-label="Follow J'USHAS" className={`grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-left ${className || "justify-start"}`}>
+    <ul aria-label="Follow J-UsHas Properties" className={`grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-left ${className || "justify-start"}`}>
       {SOCIALS.map(([name, url]) => {
         const Icon = ICONS[name];
         return <li key={name}><a className="inline-flex min-h-11 items-center gap-2 hover:underline" href={url} target={url.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer"><Icon className="text-xl" aria-hidden="true" />{LABELS[name]}</a></li>;

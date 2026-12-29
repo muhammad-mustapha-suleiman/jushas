@@ -38,7 +38,7 @@ export function Login({ onToken, demo, message }) {
       </div>
       <div className="flex items-center justify-center p-4">
         <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-3xl bg-white p-6 text-[#10224D] shadow-2xl md:shadow-none">
-          <img src={LOGO} alt="J'USHAS Property Services" className="mx-auto h-20" />
+          <img src={LOGO} alt="J-UsHas Properties" className="mx-auto h-20" />
           <div className="text-center">
             <h1 className="text-2xl">{{ in: "Staff sign in", new: "Set your password" }[mode]}</h1>
             <p className="text-sm text-slate-600">Access is by invitation only.</p>

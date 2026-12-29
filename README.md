@@ -1,4 +1,4 @@
-# J'USHAS Properties
+# J-UsHas Properties
 
 Run: `npm install`, then `npm run dev`. Build: `npm run build` (deploy `dist/`).
 

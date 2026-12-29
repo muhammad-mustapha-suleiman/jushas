@@ -103,7 +103,7 @@ export default function Site() {
   else if (page === "services") view = <Section h1 title="Our Services">{services}</Section>;
   else if (page === "about") view = (
     <>
-      <Section h1 title="About J'USHAS"><p className="max-w-prose text-lg">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We buy and sell houses, land, shops and stores, and rent out shops and stores. We also build houses, sell building materials and offer interior design, modelling, property consultation and property management. We start by listening to what you need, then discuss the options with you.</p></Section>
+      <Section h1 title="About J-UsHas Properties"><p className="max-w-prose text-lg">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We buy and sell houses, land, shops and stores, and rent out shops and stores. We also build houses, sell building materials and offer interior design, modelling, property consultation and property management. We start by listening to what you need, then discuss the options with you.</p></Section>
       <Section tint title="How we work">{process}</Section>
       <Section title="Questions">{faq}</Section>
     </>

@@ -2,7 +2,7 @@
 export const NAVY = "#0C1E4A", GOLD = "#0C1E4A";
 export const WA = "https://wa.me/2348131823828";
 export const ask = (text) => `${WA}?text=${encodeURIComponent(text)}`;
-export const NAME = "J'USHAS Property Services Ltd";
+export const NAME = "J-UsHas Properties";
 export const CATS = { sale: "For sale", rent: "For rent", land: "Land", commercial: "Commercial" };
 export const SERVICES = [
   ["Buying and selling houses", "For people looking for a house to buy, and owners with a house to sell."],
