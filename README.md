@@ -3,7 +3,7 @@
 Run: `npm install`, then `npm run dev`. Build: `npm run build` (deploy `dist/`).
 
 ## Go live
-1. Create a Supabase project and run `supabase/schema.sql`.
+1. Create a Supabase project, run `supabase/schema.sql`, then `supabase/002_grants_and_stages.sql`.
 2. In Authentication, **turn off public sign-ups** (any signed-in user counts as staff), then add staff users.
 3. Copy `.env.example` to `.env` and fill in the URL and anon key. Never use the service role key.
 

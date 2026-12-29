@@ -5,10 +5,17 @@ export const ask = (text) => `${WA}?text=${encodeURIComponent(text)}`;
 export const NAME = "J'USHAS Property Services Ltd";
 export const CATS = { sale: "For sale", rent: "For rent", land: "Land", commercial: "Commercial" };
 export const SERVICES = [
+  ["Buying and selling houses", "For people looking for a house to buy, and owners with a house to sell."],
+  ["Buying and selling land", "For buyers looking for a plot and owners who want to sell one."],
+  ["Shops and stores", "Buy or sell a shop or store, find one to rent, or let us rent yours out."],
   ["Property management", "For owners who need someone to look after a property and deal with tenants."],
+  ["Property consultation", "For individuals and businesses who want advice on property or where to invest in it."],
   ["Documentation and verification", "For buyers and owners who need property papers and land checked before going further."],
-  ["Investment consulting", "For individuals and businesses weighing where to put money into property."],
   ["Property marketing", "For owners who want a property presented to buyers or tenants."],
+  ["House construction", "For clients who want a house built."],
+  ["Interior design", "For homes, offices and shops that need their inside spaces planned and finished."],
+  ["Modelling", "For clients who want to see a model of a building or design before work starts."],
+  ["Building materials", "Materials for your building work. Tell us what you need and how much."],
 ];
 export const STEPS = ["Find a property or service", "Contact us", "Discuss your requirements", "Arrange an inspection or consultation", "Proceed with the appropriate transaction process"];
 export const FAQ = [

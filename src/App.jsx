@@ -104,7 +104,7 @@ export default function Site() {
   else if (page === "services") view = <Section h1 title="Our Services">{services}</Section>;
   else if (page === "about") view = (
     <>
-      <Section h1 title="About J'USHAS"><p className="max-w-2xl">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We help with sales, rentals, land, commercial property and professional property services. We start by listening to what you need, then discuss the options with you.</p></Section>
+      <Section h1 title="About J'USHAS"><p className="max-w-2xl">{NAME} (RC {9607846}) is a property services company based in Rijiyar Zaki, Kano. We buy and sell houses, land, shops and stores, and rent out shops and stores. We also build houses, sell building materials and offer interior design, modelling, property consultation and property management. We start by listening to what you need, then discuss the options with you.</p></Section>
       <Section tint title="How we work">{process}</Section>
       <Section title="Questions">{faq}</Section>
     </>
@@ -119,7 +119,7 @@ export default function Site() {
         <div className="absolute inset-0" style={{ background: "linear-gradient(105deg, rgba(12,30,74,.95) 25%, rgba(12,30,74,.45))" }} />
         <div className="relative mx-auto max-w-6xl px-5 pb-28 pt-12 md:pb-36 md:pt-24">
           <h1 className="max-w-3xl text-3xl md:text-6xl" style={{ ...serif, color: "#fff" }}>Buy, rent and manage property in Kano</h1>
-          <p className="mt-4 max-w-xl text-lg">Homes, land and commercial property, with management and documentation support for owners and buyers.</p>
+          <p className="mt-4 max-w-xl text-lg">Houses, land and shops to buy, sell or rent, with building, interior design, materials and property management.</p>
           <div className="mt-8 flex flex-wrap gap-3"><L to="properties" go={go} className={btn} style={accent}>Find a property</L><L to="contact" go={go} className={btn + " border border-white"}>Talk to us</L></div>
         </div>
       </div>
@@ -137,6 +137,7 @@ export default function Site() {
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-800" style={{ fontFamily: "'Source Sans 3', sans-serif" }}>
       <style>{`@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Source+Sans+3:wght@400;600;700&display=swap'); a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }`}</style>
+      {page !== "admin" && (
       <header className="sticky top-0 z-30 border-b bg-white" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-1">
           <L to="" go={go}><img src={LOGO} alt={NAME} className="h-11" /></L>
@@ -150,12 +151,15 @@ export default function Site() {
           </nav>
         </div>
       </header>
+      )}
       <main id="main" className="flex-1 focus:outline-none" tabIndex={-1}>{view}</main>
+      {page !== "admin" && (
       <footer className="px-5 pt-10 pb-24 text-center text-white" style={{ background: NAVY }}>
         <p>{NAME} · RC 9607846</p>
         <SocialLinks className="mt-4 justify-center" />
         <p className="mt-3 flex justify-center gap-6"><L to="privacy" go={go} className="underline">Privacy and terms</L><L to="admin" go={go} className="underline">Staff</L></p>
       </footer>
+      )}
       {page !== "admin" && <ContactButton />}
     </div>
   );
