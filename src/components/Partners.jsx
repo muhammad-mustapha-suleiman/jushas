@@ -13,12 +13,22 @@ const PARTNERS = [
 ];
 const logos = import.meta.glob("../assets/partners/*.webp", { eager: true, import: "default" });
 
+// Two rows that loop without a seam: each row holds its logos twice and slides by one copy.
+const HALF = Math.ceil(PARTNERS.length / 2);
+const ROWS = [PARTNERS.slice(0, HALF), PARTNERS.slice(HALF)];
+
 export const Partners = () => (
-  <ul className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 8rem), 1fr))" }}>
-    {PARTNERS.map(([file, name]) => (
-      <li key={file} className="aspect-square rounded-xl border border-slate-200 bg-white p-2">
-        <img src={logos[`../assets/partners/${file}.webp`]} alt={name} title={name} loading="lazy" className="h-full w-full object-contain" />
-      </li>
+  <div className="marquee space-y-2">
+    {ROWS.map((row, r) => (
+      <div key={r} className="overflow-hidden">
+        <ul className="marquee-track" style={{ animationDirection: r ? "reverse" : "normal" }}>
+          {[...row, ...row].map(([file, name], i) => (
+            <li key={i} aria-hidden={i >= row.length || undefined} className="marquee-item">
+              <img src={logos[`../assets/partners/${file}.webp`]} alt={name} title={name} className="aspect-square w-full rounded-xl border border-slate-200 bg-white object-contain p-1" />
+            </li>
+          ))}
+        </ul>
+      </div>
     ))}
-  </ul>
+  </div>
 );

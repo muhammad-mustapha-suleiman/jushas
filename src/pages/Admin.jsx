@@ -83,17 +83,17 @@ export function Admin({ items, setItems }) {
     .filter(([k]) => ({ properties: true, add: can("listings"), team: me.is_admin }[k]));
   const listed = items.filter((p) => (!only || p.status === only) && `${p.title} ${p.location} ${p.ptype} ${p.id}`.toLowerCase().includes(search.toLowerCase()));
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-[#10224D] md:pl-56">
+    <div className="min-h-screen bg-[#F5F7FA] text-navy md:pl-56">
       <header className="sticky top-0 z-20 text-white md:fixed md:inset-y-0 md:left-0 md:w-56" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
-        <div className="flex items-center justify-between bg-[#10224D] px-4 py-2 md:hidden">
+        <div className="flex items-center justify-between bg-navy px-4 py-2 md:hidden">
           <img src={LOGO} alt={NAME} className="h-11 rounded-lg bg-white px-2 py-1" />
           <button type="button" className="grid h-11 w-11 place-items-center" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} aria-controls="staff-menu" onClick={() => setMenu(!menu)}>
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
           </button>
         </div>
-        <nav id="staff-menu" aria-label="Staff" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 bg-[#10224D] p-3 shadow-xl md:static md:flex md:h-full md:shadow-none`}>
+        <nav id="staff-menu" aria-label="Staff" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 bg-navy p-3 shadow-xl md:static md:flex md:h-full md:shadow-none`}>
         <img src={LOGO} alt={NAME} className="mb-4 hidden w-full rounded-xl bg-white p-2 md:block" />
-        {nav.map(([k, t, Icon]) => <button key={k} aria-current={view === k ? "page" : undefined} onClick={() => { if (k === "add") { setItem(BLANK); setFiles([]); setStep(0); } setTab(k); setNote(""); setMenu(false); }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${view === k ? "bg-[#D5AA4C] text-[#10224D]" : ""}`}><Icon aria-hidden="true" />{t}</button>)}
+        {nav.map(([k, t, Icon]) => <button key={k} aria-current={view === k ? "page" : undefined} onClick={() => { if (k === "add") { setItem(BLANK); setFiles([]); setStep(0); } setTab(k); setNote(""); setMenu(false); }} className={`flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold ${view === k ? "bg-[#D5AA4C] text-navy" : ""}`}><Icon aria-hidden="true" />{t}</button>)}
         <a href="#/" className="px-3 py-3 text-sm md:mt-auto">View website</a>
         <button onClick={() => keep("")} className="flex min-h-11 items-center gap-3 px-3 text-sm"><FaRightFromBracket aria-hidden="true" />Sign out</button>
         </nav>
@@ -117,8 +117,8 @@ export function Admin({ items, setItems }) {
                     <form onSubmit={rename} onKeyDown={(e) => e.key === "Escape" && setRenaming(null)} className="space-y-2">
                       <input autoFocus required aria-label="New title" className={box} value={renaming.title} onChange={(e) => setRenaming({ ...renaming, title: e.target.value })} />
                       <div className="flex gap-2">
-                        <button disabled={busy} className="min-h-11 flex-1 rounded-lg bg-[#10224D] font-semibold text-white">{busy ? "Please wait" : "Save name"}</button>
-                        <button type="button" className="min-h-11 flex-1 rounded-lg border" onClick={() => setRenaming(null)}>Cancel</button>
+                        <button disabled={busy} className="min-h-11 flex-1 rounded-full bg-navy font-semibold text-white">{busy ? "Please wait" : "Save name"}</button>
+                        <button type="button" className="min-h-11 flex-1 rounded-full border" onClick={() => setRenaming(null)}>Cancel</button>
                       </div>
                     </form>
                   ) : <h2 className="text-xl">{p.title}</h2>}
@@ -126,9 +126,9 @@ export function Admin({ items, setItems }) {
                   <p className="font-bold">{p.price ? money(p.price) : "No price set"}</p>
                   <div className="flex flex-wrap gap-2 pt-2">
                     <a className="flex min-h-11 flex-1 items-center justify-center rounded-lg border px-3" href={`#/property/${p.id}`}>View</a>
-                    {can("listings") && <button className="min-h-11 flex-1 rounded-lg border px-3" onClick={() => { setNote(""); setRenaming({ id: p.id, title: p.title }); }}>Rename</button>}
-                    {can("listings") && <button className="min-h-11 flex-1 rounded-lg border px-3" onClick={() => edit(p)}>Edit</button>}
-                    {can("delete") && <button disabled={busy} className="min-h-11 flex-1 rounded-lg border border-red-300 px-3 text-red-700" onClick={() => { setNote(""); setRemoving(p); }}>Delete</button>}
+                    {can("listings") && <button className="min-h-11 flex-1 rounded-full border px-3" onClick={() => { setNote(""); setRenaming({ id: p.id, title: p.title }); }}>Rename</button>}
+                    {can("listings") && <button className="min-h-11 flex-1 rounded-full border px-3" onClick={() => edit(p)}>Edit</button>}
+                    {can("delete") && <button disabled={busy} className="min-h-11 flex-1 rounded-full border border-red-300 px-3 text-red-700" onClick={() => { setNote(""); setRemoving(p); }}>Delete</button>}
                   </div>
                 </div>
               </article>

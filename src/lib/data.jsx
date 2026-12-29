@@ -4,7 +4,7 @@ import LAND from "../assets/sample-land-plot.jpg";
 import SHOPS from "../assets/sample-shop-building.jpg";
 
 
-export const NAVY = "#0C1E4A", GOLD = "#0C1E4A";
+export const NAVY = "#0C1E4A", GOLD = "#E5AC24";
 export const WA = "https://wa.me/2348131823828";
 export const ask = (text) => `${WA}?text=${encodeURIComponent(text)}`;
 export const NAME = "J-UsHas Properties";

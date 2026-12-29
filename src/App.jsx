@@ -3,7 +3,7 @@ import HERO from "./assets/hero.jpg";
 import LOGO from "./assets/logo.jpg";
 import { SUPABASE_URL, api } from "./lib/api.jsx";
 import { NAVY, GOLD, WA, ask, NAME, CATS, CATEGORIES, BADGES, SERVICES, STEPS, FAQ, NAV, SAMPLES } from "./lib/data.jsx";
-import { heading, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section } from "./components/ui.jsx";
+import { heading, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section, Arrow } from "./components/ui.jsx";
 import { PropertyCard } from "./components/PropertyCard.jsx";
 import { Enquiry } from "./components/Enquiry.jsx";
 import { ContactButton } from "./components/ContactButton.jsx";
@@ -46,7 +46,7 @@ export default function Site() {
   const status = load === "loading" ? "Loading properties" : load === "error" ? "Properties could not load. Please call us." : "";
   const searchProps = { f, set, locations: uniq("location"), types: uniq("ptype"), count: results.length, onClear: () => setF(NOFILTER) };
   const browse = (category) => { setF({ ...NOFILTER, category }); setCount(9); go("properties"); };
-  const tile = "flex flex-col items-start h-full w-full rounded-xl border border-slate-200 bg-white p-5 text-left hover:border-slate-400";
+  const tile = "flex flex-col items-start h-full w-full rounded-3xl bg-surface p-6 text-left hover:bg-gold-soft";
   const about = (name, text, action) => <><h3 style={heading}>{name}</h3><span className="mt-1 block text-slate-600">{text}</span><span className="mt-3 block text-sm font-semibold underline underline-offset-4">{action}</span></>;
   const categories = (
     <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -96,8 +96,8 @@ export default function Site() {
         <L to="properties" go={go} className="underline">Back to results</L>
         <div className="mt-6 grid gap-10 lg:grid-cols-2">
           <div>
-            <img src={property.images?.[photo] || HERO} alt={`${property.title}, photo ${photo + 1}`} onError={fallback} className="aspect-video w-full rounded-lg object-cover" />
-            {property.images?.length > 1 && <div className="mt-3 flex flex-wrap gap-2">{property.images.map((src, i) => <button key={src} aria-label={`Show photo ${i + 1}`} aria-pressed={photo === i} onClick={() => setPhoto(i)}><img src={src} alt="" className="h-16 w-24 rounded-lg object-cover" /></button>)}</div>}
+            <img src={property.images?.[photo] || HERO} alt={`${property.title}, photo ${photo + 1}`} onError={fallback} className="aspect-video w-full rounded-2xl object-cover" />
+            {property.images?.length > 1 && <div className="mt-3 flex flex-wrap gap-2">{property.images.map((src, i) => <button key={src} aria-label={`Show photo ${i + 1}`} aria-pressed={photo === i} onClick={() => setPhoto(i)}><img src={src} alt="" className="h-16 w-24 rounded-2xl object-cover" /></button>)}</div>}
             <h1 className="mt-6 text-3xl" style={heading}>{property.title}</h1>
             <p className="text-slate-600">{property.location}</p>
             <p className="mt-3 text-2xl font-bold tabular-nums" style={heading}>{money(property.price)}</p>
@@ -123,16 +123,21 @@ export default function Site() {
   else if (page === "privacy") view = <Section h1 title="Privacy and terms"><p className="max-w-prose text-lg">Draft for company approval. We use the details you send only to respond to your enquiry. Ask us to correct or delete them. Listings are information, not an offer or guarantee; confirm availability, price and documents before paying.</p></Section>;
   else view = (
     <>
-      <div className="relative text-white" style={{ background: NAVY }}>
-        <img src={HERO} alt="" className="absolute inset-0 h-full w-full object-cover" />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(105deg, rgba(12,30,74,.95) 25%, rgba(12,30,74,.45))" }} />
-        <div className="wrap relative pb-[clamp(7rem,5rem+8vw,10rem)] pt-[clamp(3rem,1rem+8vw,7rem)]">
-          <h1 className="max-w-[15em] text-display">Buy, rent and manage property in Kano</h1>
-          <p className="mt-5 max-w-[34em] text-lg text-slate-100">Houses, land and shops to buy, sell or rent, with building, interior design, materials and property management.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><L to="properties" go={go} className={btn} style={accent}>Find a property</L><L to="contact" go={go} className={btn + " border border-white"}>Talk to us</L></div>
+      <div className="px-2 pt-2 md:px-4 md:pt-4">
+        <div className="relative isolate overflow-hidden rounded-3xl bg-navy text-center text-white">
+          <img src={HERO} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-b from-navy-deep/90 via-navy/60 to-navy/10" />
+          <div className="wrap pb-[clamp(9rem,7rem+10vw,15rem)] pt-[clamp(3rem,1rem+7vw,6rem)]">
+            <h1 className="mx-auto max-w-[13em] text-display">Buy, rent and manage property in Kano</h1>
+            <p className="mx-auto mt-4 max-w-[34em] text-lg text-slate-100">Houses, land and shops to buy, sell or rent, with building, interior design, materials and property management.</p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <L to="properties" go={go} className="inline-flex min-h-12 items-center gap-3 rounded-full bg-white py-1.5 pl-6 pr-1.5 font-semibold text-navy">Find a property<Arrow className="bg-gold text-navy" /></L>
+              <L to="contact" go={go} className={btn + " border border-white/70"}>Talk to us</L>
+            </div>
+          </div>
         </div>
       </div>
-      <div className="wrap relative z-10 -mt-16 !max-w-5xl">
+      <div className="wrap relative z-10 -mt-28 !max-w-5xl">
         <SearchCard {...searchProps} onSubmit={() => go("properties")} />
       </div>
       <Section title="What are you looking for?">{categories}</Section>
@@ -148,23 +153,23 @@ export default function Site() {
   return (
     <div className="flex min-h-screen flex-col">
       {page !== "admin" && (
-      <header className="sticky top-0 z-30 border-b bg-white" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
+      <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/95 backdrop-blur" onKeyDown={(e) => e.key === "Escape" && setMenu(false)}>
         <div className="wrap flex items-center justify-between gap-4 py-1">
           <L to="" go={go}><img src={LOGO} alt={NAME} className="h-11" /></L>
           <button className="p-3 font-semibold lg:hidden" aria-label={menu ? "Close menu" : "Open menu"} aria-expanded={menu} onClick={() => setMenu(!menu)}>
             <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d={menu ? "M6 6l12 12M18 6L6 18" : "M3 6h18M3 12h18M3 18h18"} /></svg>
           </button>
-          <nav aria-label="Main" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b bg-white p-4 text-sm font-medium max-lg:max-h-[calc(100dvh-4rem)] max-lg:overflow-y-auto lg:static lg:flex lg:flex-row lg:items-center lg:gap-5 lg:border-0 lg:p-0`}>
-            {NAV.map(([to, t]) => <L key={to} to={to} go={go} aria-current={page === to ? "page" : undefined} className={`py-2 ${page === to ? "font-bold underline underline-offset-8" : ""}`}>{t}</L>)}
+          <nav aria-label="Main" className={`${menu ? "flex" : "hidden"} absolute inset-x-0 top-full flex-col gap-1 border-b bg-white p-4 text-sm font-medium max-lg:max-h-[calc(100dvh-4rem)] max-lg:overflow-y-auto lg:static lg:flex lg:flex-row lg:items-center lg:gap-1 lg:border-0 lg:p-0`}>
+            {NAV.map(([to, t]) => <L key={to} to={to} go={go} aria-current={page === to ? "page" : undefined} className={`rounded-full px-3 py-2 ${page === to ? "bg-surface font-semibold text-navy" : "text-slate-600 hover:text-navy"}`}>{t}</L>)}
             <L to="admin" go={go} className="py-2">Staff login</L>
-            <L to="contact" go={go} className={btn} style={primary}>Make an enquiry</L>
+            <L to="contact" go={go} className={btn} style={accent}>Make an enquiry</L>
           </nav>
         </div>
       </header>
       )}
       <main id="main" className="flex-1 focus:outline-none" tabIndex={-1}>{view}</main>
       {page !== "admin" && (
-      <footer className="px-5 pb-24 pt-12 text-center text-sm text-white" style={{ background: NAVY }}>
+      <footer className="m-2 rounded-3xl px-5 pb-24 pt-12 text-center text-sm text-white md:m-4" style={{ background: NAVY }}>
         <p>{NAME} · RC 9607846</p>
         <SocialLinks className="mt-4 justify-center" />
         <p className="mt-3 flex justify-center gap-6"><L to="privacy" go={go} className="underline">Privacy and terms</L><L to="admin" go={go} className="underline">Staff</L></p>

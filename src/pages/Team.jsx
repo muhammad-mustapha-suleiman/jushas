@@ -69,19 +69,19 @@ export function Team({ token }) {
         <input aria-label="Full name" placeholder="Full name" required className="w-full rounded-lg border p-3" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
         <input aria-label="Email" placeholder="Email" type="email" required className="w-full rounded-lg border p-3" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <Checks value={form.perms} onChange={(perms) => setForm({ ...form, perms })} />
-        <button disabled={busy} className="min-h-11 rounded-lg bg-[#10224D] px-5 font-semibold text-white">{busy ? "Sending" : "Send invitation"}</button>
+        <button disabled={busy} className="min-h-11 rounded-full bg-navy px-5 font-semibold text-white">{busy ? "Sending" : "Send invitation"}</button>
       </form>
       {staff.filter((s) => !s.is_admin).map((s) => (
         <section key={s.user_id} className={card}>
           <h3>{s.name} {!s.active && <span className="rounded-full bg-red-100 px-2 text-xs text-red-800">Access revoked</span>}</h3>
           <p className="break-all text-sm text-slate-600">{s.email}</p>
           {s.active && <Checks value={s.perms} onChange={(perms) => change(s, { perms })} />}
-          {s.active && <button className="mr-2 mt-2 min-h-11 rounded-lg border px-4 font-semibold" onClick={() => setResetting(s)}>Reset password</button>}
+          {s.active && <button className="mr-2 mt-2 min-h-11 rounded-full border px-4 font-semibold" onClick={() => setResetting(s)}>Reset password</button>}
           {s.active && link?.id === s.user_id && (
             <div className="mt-2 space-y-2 rounded-lg bg-amber-50 p-3 text-sm">
               <p>Send this link privately to {s.name} only. It works once and expires.</p>
               <input readOnly aria-label="Password link" className="w-full rounded border p-2" value={link.url} onFocus={(e) => e.target.select()} />
-              <button className="min-h-11 rounded-lg border bg-white px-4 font-semibold" onClick={() => navigator.clipboard.writeText(link.url).then(() => setNote("Link copied."), () => setNote("Select the link and copy it."))}>Copy link</button>
+              <button className="min-h-11 rounded-full border bg-white px-4 font-semibold" onClick={() => navigator.clipboard.writeText(link.url).then(() => setNote("Link copied."), () => setNote("Select the link and copy it."))}>Copy link</button>
             </div>
           )}
           <button className={`mt-2 min-h-11 rounded-lg border px-4 font-semibold ${s.active ? "text-red-700" : ""}`} onClick={() => (s.active ? setRevoking(s) : change(s, { active: true }))}>{s.active ? "Revoke access" : "Restore access"}</button>
