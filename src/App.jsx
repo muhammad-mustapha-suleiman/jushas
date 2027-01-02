@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import HERO from "./assets/hero.jpg";
 import LOGO from "./assets/logo.jpg";
 import { SUPABASE_URL, api } from "./lib/api.jsx";
-import { NAVY, GOLD, WA, ask, NAME, CATS, CATEGORIES, BADGES, SERVICES, STEPS, FAQ, NAV, SAMPLES } from "./lib/data.jsx";
+import { NAVY, GOLD, WA, ask, NAME, CATS, CATEGORIES, BADGES, SERVICES, STEPS, FAQ, NAV } from "./lib/data.jsx";
 import { heading, box, btn, primary, accent, money, fallback, route, Field, Select, L, Section, Arrow } from "./components/ui.jsx";
 import { PropertyCard } from "./components/PropertyCard.jsx";
 import { Enquiry } from "./components/Enquiry.jsx";
@@ -17,8 +17,8 @@ const NOFILTER = { category: "", q: "", location: "", ptype: "", min: "", max: "
 
 export default function Site() {
   const [path, setPath] = useState(route);
-  const [items, setItems] = useState(SUPABASE_URL ? [] : SAMPLES);
-  const [load, setLoad] = useState(SUPABASE_URL ? "loading" : "ready");
+  const [items, setItems] = useState([]);
+  const [load, setLoad] = useState(SUPABASE_URL ? "loading" : "error");
   const [f, setF] = useState(NOFILTER);
   const [count, setCount] = useState(9);
   const [menu, setMenu] = useState(false);
@@ -141,7 +141,7 @@ export default function Site() {
         <SearchCard {...searchProps} onSubmit={() => go("properties")} />
       </div>
       <Section title="What are you looking for?">{categories}</Section>
-      <Section title={SUPABASE_URL ? "Latest properties" : "Sample properties"}><p role="status">{status}</p><div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">{items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 4).map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div></Section>
+      <Section title="Latest properties"><p role="status">{status || (!items.length && "No properties listed yet.")}</p><div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">{items.filter((p) => !["Sold", "Let"].includes(p.status)).slice(0, 4).map((p) => <PropertyCard key={p.id} p={p} go={go} />)}</div></Section>
       <Section tint title="Professional services">{services}</Section>
       <Section title="Our business partners"><Partners /></Section>
       <Section tint title="How it works">{process}</Section>

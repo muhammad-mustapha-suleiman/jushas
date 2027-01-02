@@ -11,7 +11,7 @@ if (invite || linkError) window.history.replaceState(null, "", "#/admin");
 
 const field = "mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 text-base";
 
-export function Login({ onToken, demo, message }) {
+export function Login({ onToken, message }) {
   const mode = invite ? "new" : "in";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -48,7 +48,6 @@ export function Login({ onToken, demo, message }) {
           {<label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />Show password</label>}
           <p role="alert" className="text-sm font-semibold text-red-700">{note || message}</p>
           <button disabled={busy} className="min-h-12 w-full rounded-full bg-navy font-semibold text-white">{busy ? "Please wait" : { in: "Sign in", new: "Save and continue" }[mode]}</button>
-          {demo && <button type="button" className="min-h-11 w-full rounded-full border border-dashed text-sm" onClick={() => onToken("demo")}>View demo (made-up data)</button>}
           <a href="#/" className="block text-center text-sm">← Back to website</a>
         </form>
       </div>

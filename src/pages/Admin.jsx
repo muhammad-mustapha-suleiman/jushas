@@ -4,7 +4,7 @@ import { Team } from "./Team.jsx";
 import LOGO from "../assets/logo.jpg";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
 import { FaHouse, FaPlus, FaRightFromBracket, FaUserShield } from "react-icons/fa6";
-import { SUPABASE_URL, DEMO_ON, api, json, shrink } from "../lib/api.jsx";
+import { SUPABASE_URL, api, json, shrink } from "../lib/api.jsx";
 import { BADGES, NAME } from "../lib/data.jsx";
 import { box, btn, primary, money, Field, Select, card } from "../components/ui.jsx";
 
@@ -14,7 +14,7 @@ const STEPS = ["Details", "Location", "Price", "Photos"];
 const BLANK = { category: "sale", title: "", ptype: "", location: "", price: "", beds: "", baths: "", size: "", status: "Available", description: "" };
 
 export function Admin({ items, setItems }) {
-  const [token, setToken] = useState(() => { const t = sessionStorage.getItem("staff") || ""; return t === "demo" && !DEMO_ON ? "" : t; });
+  const [token, setToken] = useState(() => sessionStorage.getItem("staff") || "");
   const [me, setMe] = useState(null);
   const [denied, setDenied] = useState("");
   const [tab, setTab] = useState("properties");
@@ -25,14 +25,12 @@ export function Admin({ items, setItems }) {
   // The database enforces these permissions; this only decides what to show.
   useEffect(() => {
     if (!token) return setMe(null);
-    if (demo) return setMe({ is_admin: true, perms: [] });
     const out = (why) => { setDenied(why); keep(""); };
     try {
       const id = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
       api(`/rest/v1/staff?select=*&user_id=eq.${id}`, { token }).then(([row]) => (row?.active ? setMe(row) : out("This account does not have staff access."))).catch((e) => out(e.message));
     } catch { out("Sign in again."); }
   }, [token, tab]);
-  const demo = DEMO_ON && !SUPABASE_URL;
   const keep = (t) => { t ? sessionStorage.setItem("staff", t) : sessionStorage.removeItem("staff"); setToken(t); };
   const [item, setItem] = useState(BLANK);
   const [files, setFiles] = useState([]);
@@ -44,8 +42,8 @@ export function Admin({ items, setItems }) {
   const bind = (s, set, k) => ({ className: box, value: s[k] ?? "", onChange: (e) => set({ ...s, [k]: e.target.value }) });
   const save = (e) => { e.preventDefault(); const form = e.target; run(async () => {
     if (files.some((f) => !["image/jpeg", "image/png", "image/webp"].includes(f.type) || f.size > 8e6)) throw new Error("Use JPG, PNG or WebP photos under 8 MB.");
-    const images = demo ? files.map((f) => URL.createObjectURL(f)) : [];
-    for (const f of demo ? [] : files) {
+    const images = [];
+    for (const f of files) {
       const path = `${crypto.randomUUID()}.jpg`;
       await api(`/storage/v1/object/photos/${path}`, { token, method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(f) });
       images.push(`${SUPABASE_URL}/storage/v1/object/public/photos/${path}`);
@@ -53,21 +51,21 @@ export function Admin({ items, setItems }) {
     const { id, created_at, ...data } = item;
     for (const k of ["price", "beds", "baths"]) data[k] = data[k] === "" || data[k] === null ? null : Number(data[k]);
     if (images.length) data.images = images;
-    const [row] = demo ? [{ ...data, id: id || Date.now(), images: data.images || [] }] : await api("/rest/v1/items" + (id ? `?id=eq.${id}` : ""), { token, method: id ? "PATCH" : "POST", headers: json, body: JSON.stringify(data) });
+    const [row] = await api("/rest/v1/items" + (id ? `?id=eq.${id}` : ""), { token, method: id ? "PATCH" : "POST", headers: json, body: JSON.stringify(data) });
     if (!row) throw new Error("You don't have permission to do that.");
     setItems((all) => (id ? all.map((x) => (x.id === id ? row : x)) : [row, ...all]));
     setItem(BLANK); setFiles([]); form.reset(); setStep(0); setTab("properties"); setNote("Property saved.");
   }); };
   const remove = (p) => run(async () => {
-    const gone = demo ? [p] : await api(`/rest/v1/items?id=eq.${p.id}`, { token, method: "DELETE", headers: json });
+    const gone = await api(`/rest/v1/items?id=eq.${p.id}`, { token, method: "DELETE", headers: json });
     if (!gone.length) throw new Error("You don't have permission to do that.");
     setItems((all) => all.filter((x) => x.id !== p.id));
-    for (const url of demo ? [] : p.images || []) await api(`/storage/v1/object/photos/${url.split("/").pop()}`, { token, method: "DELETE" }).catch(() => {});
+    for (const url of p.images || []) await api(`/storage/v1/object/photos/${url.split("/").pop()}`, { token, method: "DELETE" }).catch(() => {});
   });
   const rename = (e) => { e.preventDefault(); run(async () => {
     const title = renaming.title.trim();
     if (!title) throw new Error("Enter a title.");
-    const rows = demo ? [renaming] : await api(`/rest/v1/items?id=eq.${renaming.id}`, { token, method: "PATCH", headers: json, body: JSON.stringify({ title }) });
+    const rows = await api(`/rest/v1/items?id=eq.${renaming.id}`, { token, method: "PATCH", headers: json, body: JSON.stringify({ title }) });
     if (!rows.length) throw new Error("You don't have permission to do that.");
     setItems((all) => all.map((x) => (x.id === renaming.id ? { ...x, title } : x)));
     setRenaming(null); setNote("Property renamed.");
@@ -75,7 +73,7 @@ export function Admin({ items, setItems }) {
   const edit = (p) => { setItem(p); setFiles([]); setStep(0); setTab("add"); };
   const next = (e) => { if ([...e.currentTarget.form.querySelectorAll(`[data-step="${step}"] :is(input,select,textarea)`)].every((x) => x.reportValidity())) setStep(step + 1); };
   const input = (k, label, props) => <Field label={label}><input {...props} {...bind(item, setItem, k)} /></Field>;
-  if (!token) return <Login demo={demo} message={denied} onToken={(t) => { setDenied(""); keep(t); }} />;
+  if (!token) return <Login message={denied} onToken={(t) => { setDenied(""); keep(t); }} />;
   if (!me) return <p className="p-8" role="status">Checking your access…</p>;
   const can = (p) => me.is_admin || me.perms.includes(p);
   const view = tab === "add" && !can("listings") || tab === "team" && !me.is_admin ? "properties" : tab;
@@ -100,7 +98,6 @@ export function Admin({ items, setItems }) {
       </header>
       <div className="mx-auto max-w-6xl space-y-4 p-4 md:p-6">
         <h1 className="text-3xl">{{ properties: "Properties", add: item.id ? "Edit property" : "Add property", team: "Staff access" }[view]}</h1>
-        {demo && <p className="rounded-lg border border-amber-500 bg-amber-50 p-2 text-sm">Preview mode. Changes are lost on reload.</p>}
         <p role="status" className="font-semibold">{note}</p>
         {view === "properties" && <input type="search" aria-label="Search" placeholder="Search title, location, type or ID" className={box} value={search} onChange={(e) => setSearch(e.target.value)} />}
         {view === "team" && me.is_admin && <Team token={token} />}

@@ -1,9 +1,3 @@
-import DESIGN from "../assets/sample-bungalow-design.jpg";
-import BUNGALOW from "../assets/sample-family-bungalow.jpg";
-import LAND from "../assets/sample-land-plot.jpg";
-import SHOPS from "../assets/sample-shop-building.jpg";
-
-
 export const NAVY = "#0C1E4A", GOLD = "#E5AC24";
 export const WA = "https://wa.me/2348131823828";
 export const ask = (text) => `${WA}?text=${encodeURIComponent(text)}`;
@@ -43,14 +37,6 @@ export const FAQ = [
   ["What should I send for management or documentation help?", "Tell us the property location, what you need and how to reach you."],
 ];
 export const NAV = [["", "Home"], ["properties", "Properties"], ["services", "Our Services"], ["about", "About Us"], ["contact", "Contact"]];
-export const sample = (id, category, title, ptype, img, about) => ({ id, category, title, ptype, location: "Kano", price: null, status: "Sample", description: `${about}\n\nSample listing to show the layout. It is not confirmed as available.`, images: [img] });
-export const SAMPLES = [
-  sample(1, "sale", "Bungalow design", "Bungalow", DESIGN, "A design concept for a bungalow with a pitched roof, brick and stone finishes, a covered veranda and a paved compound."),
-  sample(2, "sale", "Family bungalow", "Bungalow", BUNGALOW, "A bungalow with a tiled front porch, stainless steel railings, stone-finished pillars and parking space in front."),
-  sample(3, "land", "Open plot of land", "Land", LAND, "A level, grassed plot with block work marking part of the boundary and a neighbouring building behind it."),
-  sample(4, "commercial", "Two-storey shop building", "Shop", SHOPS, "A street-facing building with shops on the ground floor, upper-floor balconies and a stone-tiled finish."),
-];
-
 export const SOCIALS = [
   ["Facebook", "https://www.facebook.com/profile.php?id=61577271255425"],
   ["WhatsApp", WA],

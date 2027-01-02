@@ -9,7 +9,7 @@ export default async (req) => {
   const who = await fetch(`${url}/auth/v1/user`, { headers: { apikey: anon, Authorization: req.headers.get("authorization") || "" } });
   if (!who.ok) return reply(401, "Sign in again.");
   const { id } = await who.json();
-  const head = { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" };
+  const head = { apikey: service, ...(service.startsWith("eyJ") && { Authorization: `Bearer ${service}` }), "Content-Type": "application/json" };
   const admin = await fetch(`${url}/rest/v1/staff?user_id=eq.${id}&is_admin=is.true&active=is.true&select=user_id`, { headers: head });
   if (!admin.ok || !(await admin.json()).length) return reply(403, "Only the administrator can invite staff.");
   const { email, name, perms = [], reset } = await req.json();

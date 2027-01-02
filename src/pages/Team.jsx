@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, json, SUPABASE_URL } from "../lib/api.jsx";
+import { api, json } from "../lib/api.jsx";
 import { ConfirmModal } from "../components/ConfirmModal.jsx";
 import { card } from "../components/ui.jsx";
 
@@ -13,7 +13,7 @@ const Checks = ({ value, onChange }) => (
 );
 
 export function Team({ token }) {
-  const [staff, setStaff] = useState(SUPABASE_URL ? [] : [{ user_id: "1", name: "Example staff", email: "staff@example.com", perms: ["listings"], active: true }]);
+  const [staff, setStaff] = useState([]);
   const [form, setForm] = useState(BLANK);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -23,26 +23,20 @@ export function Team({ token }) {
   const reset = async () => {
     setBusy(true); setNote("");
     try {
-      let url = "Preview only: no real link";
-      if (SUPABASE_URL) {
-        const res = await fetch("/.netlify/functions/invite", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ reset: resetting.user_id }) });
-        const out = await res.json().catch(() => null);
-        if (!res.ok || !out?.link) throw new Error(out?.message || "Password links only work on the Netlify site or with netlify dev.");
-        url = out.link;
-      }
-      setLink({ id: resetting.user_id, url });
+      const res = await fetch("/.netlify/functions/invite", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify({ reset: resetting.user_id }) });
+      const out = await res.json().catch(() => null);
+      if (!res.ok || !out?.link) throw new Error(out?.message || "Password links only work on the Netlify site or with netlify dev.");
+      setLink({ id: resetting.user_id, url: out.link });
     } catch (e) { setNote(e.message); }
     setResetting(null); setBusy(false);
   };
-  const load = () => SUPABASE_URL && api("/rest/v1/staff?select=*&order=name", { token }).then(setStaff).catch((e) => setNote(e.message));
+  const load = () => api("/rest/v1/staff?select=*&order=name", { token }).then(setStaff).catch((e) => setNote(e.message));
   useEffect(() => { load(); }, [token]);
   const change = async (s, patch) => {
     setNote("");
     try {
-      if (SUPABASE_URL) {
-        const rows = await api(`/rest/v1/staff?user_id=eq.${s.user_id}`, { token, method: "PATCH", headers: json, body: JSON.stringify(patch) });
-        if (!rows.length) throw new Error("You don't have permission to do that.");
-      }
+      const rows = await api(`/rest/v1/staff?user_id=eq.${s.user_id}`, { token, method: "PATCH", headers: json, body: JSON.stringify(patch) });
+      if (!rows.length) throw new Error("You don't have permission to do that.");
       setStaff((all) => all.map((x) => (x.user_id === s.user_id ? { ...x, ...patch } : x)));
       setNote("Access updated.");
     } catch (e) { setNote(e.message); }
@@ -50,14 +44,11 @@ export function Team({ token }) {
   const send = async (e) => {
     e.preventDefault(); setBusy(true); setNote("");
     try {
-      if (!SUPABASE_URL) setStaff((all) => [...all, { ...form, user_id: String(Date.now()), active: true }]);
-      else {
-        const res = await fetch("/.netlify/functions/invite", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(form) });
-        const out = await res.json().catch(() => null);
-        if (!res.ok || !out) throw new Error(out?.message || "Invitations only work on the Netlify site or with netlify dev.");
-        await load();
-      }
-      setForm(BLANK); setNote(SUPABASE_URL ? "Invitation sent." : "Preview only: no email sent.");
+      const res = await fetch("/.netlify/functions/invite", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: JSON.stringify(form) });
+      const out = await res.json().catch(() => null);
+      if (!res.ok || !out) throw new Error(out?.message || "Invitations only work on the Netlify site or with netlify dev.");
+      await load();
+      setForm(BLANK); setNote("Invitation sent.");
     } catch (err) { setNote(err.message); }
     setBusy(false);
   };
